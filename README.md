@@ -23,8 +23,11 @@ A 3D castle with five rooms: About, Work, Skills, Tools and Contact. Built with 
 
 ## Publishing
 
-The live site is https://www.nakulvyas.in/, served by GitHub Pages from the public repo `workingnew-sketch/Index`.
-To publish: run `npm run build`, replace the files in that repo with the contents of `dist/`, keep its `CNAME`
-and `.nojekyll` files, commit and push. The page updates within a few minutes.
+The live site is https://nakulvyas.in/, served by GitHub Pages from this repo. Every push to `main` builds the site
+and publishes `dist/` (see `.github/workflows/publish.yml`). It takes about two minutes.
 
-Panchbhasha used to be the home page there. It now lives at `/panchbhasha/`, from `public/panchbhasha/`.
+Two settings must stay as they are, or the site stops:
+- The repo stays public. On a free GitHub plan, making it private turns Pages off.
+- Settings > Pages > Source stays on "GitHub Actions". "Deploy from a branch" serves the unbuilt source, which shows broken.
+
+Panchbhasha used to be the home page of this domain. It now lives at `/panchbhasha/`, from `public/panchbhasha/`.
