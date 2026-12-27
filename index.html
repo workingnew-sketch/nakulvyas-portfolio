@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nakul Vyas | Video editor aur web developer, Jalna</title>
+  <meta name="description" content="Nakul Vyas Jalna se video editing, website design, graphic design aur digital marketing karte hain. 3D qile mein ghoom kar kaam dekhiye aur WhatsApp par baat kijiye.">
+  <meta name="theme-color" content="#0b1533">
+  <link rel="canonical" href="https://nakulvyas.in/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Nakul Vyas ka qila">
+  <meta property="og:description" content="Video, website, design aur ads. Har kamre mein ek kahani.">
+  <meta property="og:url" content="https://nakulvyas.in/">
+  <meta property="og:image" content="https://nakulvyas.in/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <script>document.documentElement.classList.add('js')</script>
+  <!--schema-->
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <a class="skip" href="#kaam">Seedha kaam par jao</a>
+
+  <div id="intro" aria-hidden="true">
+    <div class="shutter left"></div><div class="shutter right"></div>
+    <svg class="mark" viewBox="0 0 96 96" fill="none">
+      <path class="roof" pathLength="1" d="M4 30C20 30 34 22 48 8c14 14 28 22 44 22" />
+      <path class="letters" pathLength="1" d="M14 84V42l26 42V42l21 42 21-42" />
+    </svg>
+    <p>Qila khul raha hai</p>
+  </div>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <header id="bar">
+    <a class="brand" href="#top" data-go="top" aria-label="Nakul Vyas, shuru mein jao">
+      <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M4 30C20 30 34 22 48 8c14 14 28 22 44 22" /><path d="M14 84V42l26 42V42l21 42 21-42" /></svg>
+      <span>Nakul Vyas</span>
+    </a>
+    <button id="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Kamre</button>
+    <nav id="menu" aria-label="Kamre">
+      <a href="#kahani" data-go="kahani">Kahani</a>
+      <a href="#kaam" data-go="kaam">Kaam</a>
+      <a href="#hunar" data-go="hunar">Hunar</a>
+      <a href="#auzaar" data-go="auzaar">Auzaar</a>
+      <a class="act" href="#baat" data-go="baat">Baat karo</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="top" class="scene outside" style="--len:230">
+      <div class="pin hero">
+        <div class="hero-text">
+          <h1>Nakul Vyas</h1>
+          <p><span class="sub">Video editor, web developer, designer aur digital marketer. Jalna se.</span></p>
+          <div class="row">
+            <a class="btn" href="#baat" data-go="baat">Mujhse baat karo</a>
+            <a class="btn quiet" href="#kahani" data-go="kahani">Qile ke andar chalo</a>
+          </div>
+        </div>
+        <img class="hero-pose" src="./poses/over-shoulder.webp" alt="Nakul ka anime roop, kandhe ke upar se dekh kar bula raha hai" width="750" height="1000" fetchpriority="high">
+      </div>
+    </section>
+
+    <section id="kahani" class="scene room" style="--len:230">
+      <div class="pin">
+        <div class="sheet">
+          <h2>Trend pakdo, kaam dikhao.</h2>
+          <p>Main Nakul, Jalna mein rehta hoon. Do saal se video, website, design aur ads par kaam kar raha hoon.</p>
+          <p>Naya trend ya naya tool aata hai toh main use jaldi seekhta hoon aur utni hi jaldi kaam mein laga deta hoon. Aapko har cheez ke liye alag aadmi nahi dhoondhna padta.</p>
+          <img class="flat-only" src="./nakul.webp" alt="Nakul Vyas ka portrait" loading="lazy" width="900" height="1200">
+        </div>
+      </div>
+    </section>
+
+    <section id="hub-1" class="scene outside hub" data-next="kaam" style="--len:270"></section>
+
+    <section id="kaam" class="scene room" style="--len:800">
+      <div class="pin">
+        <h2 class="room-title">Mera kaam</h2>
+        <div class="works"><!--projects--></div>
+        <p class="count" aria-hidden="true"></p>
+      </div>
+    </section>
+
+    <section id="hub-2" class="scene outside hub" data-next="hunar" style="--len:250"></section>
+
+    <section id="hunar" class="scene room" style="--len:560">
+      <div class="pin deck-pin">
+        <div class="deck-head"><h2>Ek banda, aath hunar.</h2><p>Card dabao, woh palat jaayega.</p></div>
+        <ul class="deck"><!--services--></ul>
+      </div>
+    </section>
+
+    <section id="hub-3" class="scene outside hub" data-next="auzaar" style="--len:250"></section>
+
+    <section id="auzaar" class="scene room" style="--len:210">
+      <div class="pin">
+        <div class="sheet">
+          <h2>Aapko kya banwana hai?</h2>
+          <div class="goals" role="group" aria-label="Kaam chuno"><!--goals--></div>
+          <p class="how" aria-live="polite"></p>
+          <ul class="tools"><!--tools--></ul>
+          <button class="btn" type="button" id="goal-go">Isi kaam ki baat karo</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="hub-4" class="scene outside hub" data-next="baat" style="--len:250"></section>
+
+    <section id="baat" class="scene room">
+      <div class="talk">
+        <img class="talk-pose" src="./poses/call-me.webp" alt="" loading="lazy" width="750" height="1000">
+        <form class="sheet" id="form" novalidate>
+          <h2>Chalo, kaam ki baat karein.</h2>
+          <fieldset>
+            <legend>Aap kya chahte hain?</legend>
+            <div class="picks">
+              <label><input type="radio" name="kind" value="Message" checked><span>Message</span></label>
+              <label><input type="radio" name="kind" value="Call"><span>Call</span></label>
+              <label><input type="radio" name="kind" value="Meeting"><span>Meeting</span></label>
+              <label><input type="radio" name="kind" value="Booking"><span>Booking</span></label>
+              <label><input type="radio" name="kind" value="Hire"><span>Hire</span></label>
+            </div>
+          </fieldset>
+          <div class="field"><label for="f-name">Aapka naam</label><input id="f-name" name="name" autocomplete="name" required aria-describedby="e-name"><p class="err" id="e-name"></p></div>
+          <div class="field"><label for="f-phone">Phone ya WhatsApp number</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="e-phone"><p class="err" id="e-phone"></p></div>
+          <div class="field"><label for="f-email">Email (zaroori nahi)</label><input id="f-email" name="email" type="email" autocomplete="email" aria-describedby="e-email"><p class="err" id="e-email"></p></div>
+          <div class="field"><label for="f-service">Kaunsa kaam?</label><select id="f-service" name="service"><!--options--></select></div>
+          <div class="field when" hidden><label for="f-when">Kaunsa din aur samay theek rahega?</label><input id="f-when" name="when" type="datetime-local"></div>
+          <div class="field wide"><label for="f-msg">Thoda bataiye</label><textarea id="f-msg" name="message" rows="4" required aria-describedby="e-message"></textarea><p class="err" id="e-message"></p></div>
+          <button class="btn" type="submit">WhatsApp par bhejo</button>
+          <p class="note">Details WhatsApp message mein bhar jaayengi. Yeh site kuch save nahi karti.</p>
+          <div class="directs"><!--directs--></div>
+        </form>
+      </div>
+    </section>
+
+    <footer id="end" class="scene outside" style="--len:130">
+      <div class="end-in">
+        <p class="big">Darwaza khula hai.</p>
+        <div class="row"><a class="btn" href="#baat" data-go="baat">Mujhse baat karo</a><a class="btn quiet" href="#top" data-go="top">Phir se ghoomo</a></div>
+        <p class="note"><span class="sub">Nakul Vyas, Jalna, Maharashtra. Reels ki original footage unke podcast creators ki hai.</span></p>
+      </div>
+    </footer>
+  </main>
+
+  <div id="hub" inert>
+    <p id="hub-next"><span></span></p>
+    <div id="hub-rooms" role="group" aria-label="Kamra chuno">
+      <button type="button" data-go="kahani">Kahani</button>
+      <button type="button" data-go="kaam">Kaam</button>
+      <button type="button" data-go="hunar">Hunar</button>
+      <button type="button" data-go="auzaar">Auzaar</button>
+      <button type="button" data-go="baat">Baat</button>
+    </div>
+  </div>
+
+  <div id="guide">
+    <div id="guide-box" role="dialog" aria-label="Nakul ka guide" hidden>
+      <img id="guide-pose" src="./poses/call-me.webp" alt="" width="750" height="1000" loading="lazy">
+      <p id="guide-text" aria-live="polite"></p>
+      <div class="chips"><button type="button" data-ask="kaam dikhao">Kaam dikhao</button><button type="button" data-ask="price kitna">Price kitna?</button><button type="button" data-ask="joke">Joke sunao</button></div>
+      <form id="guide-form"><label class="sr" for="guide-in">Guide se poochho</label><input id="guide-in" autocomplete="off" placeholder="Jaise: website chahiye"><button id="mic" type="button" aria-pressed="false">Bolo</button><button type="submit">Poochho</button></form>
+      <label class="voice"><input type="checkbox" id="voice" checked> Awaaz mein jawab</label>
+      <p class="note" id="mic-note" hidden>Awaaz pehchanne ka kaam aapka browser karta hai.</p>
+    </div>
+    <button id="blob-btn" type="button" aria-expanded="false" aria-controls="guide-box"><canvas id="blob" width="144" height="144" aria-hidden="true"></canvas><span>Guide</span></button>
+  </div>
+
+  <dialog id="work-dialog" aria-labelledby="wd-title">
+    <div class="wd-media"></div>
+    <div class="wd-text"><h2 id="wd-title"></h2><p class="kind"></p><p class="more"></p><p class="role"></p><p class="source note"></p><div class="row"><a class="btn" target="_blank" rel="noopener"></a><button class="btn quiet" type="button" data-close>Band karo</button></div></div>
+  </dialog>
+
+  <dialog id="sent" aria-labelledby="sent-title">
+    <div class="shutter left"></div><div class="shutter right"></div>
+    <div class="sent-in">
+      <img src="./poses/thanks.webp" alt="Nakul haath dil par rakh kar shukriya keh raha hai" width="750" height="1000" loading="lazy">
+      <div><h2 id="sent-title">Shukriya!</h2><p id="sent-text"></p><p>WhatsApp mein message taiyaar hai. Bas Send dabaiye, tabhi woh Nakul tak pahunchega.</p>
+      <div class="row"><a class="btn" id="sent-again" target="_blank" rel="noopener">WhatsApp kholo</a><button class="btn quiet" type="button" data-close>Qile mein wapas</button></div></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
