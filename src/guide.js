@@ -1,4 +1,4 @@
-// The guide: a living blob that listens, answers in Hinglish and takes you to a room.
+// The guide: a living blob that listens, answers in English and takes you to a room.
 import * as THREE from 'three';
 import { GUIDE } from './content.js';
 
@@ -22,7 +22,7 @@ export function createBlob(canvas, still) {
         gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);}`,
     fragmentShader: `varying vec3 n,p; uniform float t;
       void main(){vec3 m=normalize(n); float f=1.-max(m.z,0.); float b=m.y*.5+.5+.18*sin(p.x*3.+t);
-        vec3 c=mix(vec3(.89,.25,.17),vec3(1.,.71,.18),smoothstep(.15,.6,b)); c=mix(c,vec3(.22,.66,1.),smoothstep(.45,.95,f));
+        vec3 c=mix(vec3(.89,.25,.17),vec3(1.,.71,.18),smoothstep(.15,.6,b)); c=mix(c,vec3(1.,.94,.82),smoothstep(.45,.95,f));
         c+=vec3(1.)*smoothstep(.93,.985,dot(m,normalize(vec3(-.4,.6,.7))))*.9; gl_FragColor=vec4(c,1.);}`,
   })));
   const api = { energy: 0, draw(time) {
@@ -48,8 +48,8 @@ export function createGuide({ go, blob, still }) {
     if (!$('#voice').checked || !('speechSynthesis' in window)) return;
     const u = new SpeechSynthesisUtterance(line);
     const voices = speechSynthesis.getVoices();
-    u.voice = voices.find((v) => v.lang.startsWith('hi')) || null;
-    u.lang = 'hi-IN'; u.rate = 1.03;
+    u.voice = voices.find((v) => v.lang.replace('_', '-') === 'en-IN') || voices.find((v) => v.lang.startsWith('en')) || null;
+    u.lang = u.voice?.lang || 'en-IN';
     u.onstart = () => { blob.energy = 0.7; };
     u.onend = u.onerror = () => { blob.energy = 0; };
     speechSynthesis.speak(u);
@@ -59,7 +59,7 @@ export function createGuide({ go, blob, still }) {
     text.textContent = a.text;
     pose.src = `./poses/${a.pose}.webp`;
     if (!still) pose.animate([{ transform: 'translateY(8%) scale(.94)', opacity: 0.4 }, { transform: 'translateY(-2%) scale(1.02)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.23,1,.32,1)' });
-    if (aloud) speak(a.say);
+    if (aloud) speak(a.text);
     clearTimeout(idle);
     if (key !== 'sleep') idle = setTimeout(() => !box.hidden && show('sleep', false), 45000);
   }
@@ -79,16 +79,16 @@ export function createGuide({ go, blob, still }) {
 
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null, listening = false;
-  const setMic = (on) => { listening = on; mic.setAttribute('aria-pressed', on); mic.textContent = on ? 'Sun raha hoon' : 'Bolo'; blob.energy = on ? 1 : 0; };
+  const setMic = (on) => { listening = on; mic.setAttribute('aria-pressed', on); mic.textContent = on ? 'Listening' : 'Speak'; blob.energy = on ? 1 : 0; };
   if (SR) {
     $('#mic-note').hidden = false;
-    rec = new SR(); rec.lang = 'hi-IN'; rec.interimResults = true;
+    rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = true;
     rec.onresult = (e) => { const r = e.results[e.results.length - 1]; input.value = r[0].transcript; if (r.isFinal) { ask(input.value); input.value = ''; } };
     rec.onerror = (e) => {
       setMic(false);
-      if (e.error === 'not-allowed') text.textContent = 'Mic band hai. Browser mein mic allow karo, ya likh kar poochho.';
-      else if (e.error === 'no-speech') text.textContent = 'Kuch sunai nahi diya. Ek baar phir bolo.';
-      else if (e.error !== 'aborted') text.textContent = 'Awaaz wali service nahi chal rahi. Likh kar poochho.';
+      if (e.error === 'not-allowed') text.textContent = 'The mic is blocked. Allow it in your browser, or type your question.';
+      else if (e.error === 'no-speech') text.textContent = 'I heard nothing. Please say it again.';
+      else if (e.error !== 'aborted') text.textContent = 'Speech recognition is not working. Type your question.';
     };
     rec.onend = () => setMic(false);
     mic.addEventListener('click', () => {

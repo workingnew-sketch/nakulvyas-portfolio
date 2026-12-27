@@ -4,29 +4,31 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { buildCastle, textTexture, COLORS, ROOMS } from './castle.js';
+import { buildCastle, textTexture, COLORS, ROOMS, THEMES } from './castle.js';
 import { PROJECTS, TOOLS } from './content.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const smooth = (t) => t * t * (3 - 2 * t);
-export const ORDER = ['top', 'kahani', 'hub-1', 'kaam', 'hub-2', 'hunar', 'hub-3', 'auzaar', 'hub-4', 'baat', 'end'];
+export const ORDER = ['top', 'about', 'hub-1', 'work', 'hub-2', 'skills', 'hub-3', 'tools', 'hub-4', 'contact', 'end'];
 
-export function createJourney(canvas, { lite }) {
+export function createJourney(canvas, { lite, theme }) {
+  let glow = THEMES[theme].bloom;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: lite, powerPreference: 'high-performance' });
   let dpr = Math.min(devicePixelRatio, lite ? 1.5 : 1.75);
   renderer.shadowMap.enabled = !lite;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#10204f');
-  scene.fog = new THREE.Fog('#10204f', 70, 190);
+  scene.background = new THREE.Color();
+  scene.fog = new THREE.Fog('#000', 70, 190);
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
   const world = buildCastle(scene, { lite });
+  world.setTheme(theme);
 
   let composer, bloom;
   if (!lite) {
     composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
-    bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.34, 0.6, 0.82);
+    bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), glow, 0.6, 0.6);
     composer.addPass(new RenderPass(scene, camera));
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
@@ -37,12 +39,12 @@ export function createJourney(canvas, { lite }) {
   const image = (url) => { const t = loader.load(url); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   const woodMat = new THREE.MeshLambertMaterial({ color: '#3a1a10', emissive: '#3a1a10', emissiveIntensity: 0.5 });
 
-  // Kahani: one frame, anime on one side and the real photo on the other.
+  // About: one frame, anime on one side and the real photo on the other.
   const portrait = new THREE.Group();
   {
     const w = 3.45, h = 4.6;
     portrait.add(new THREE.Mesh(new THREE.BoxGeometry(w + 0.36, h + 0.36, 0.16), woodMat));
-    const back = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: COLORS.sky }));
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: COLORS.vermilion }));
     back.position.z = 0.09;
     const hero = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.06, h * 1.06), new THREE.MeshBasicMaterial({ map: image('./poses/who-me.webp'), transparent: true }));
     hero.position.set(0, h * 0.03, 0.22);
@@ -50,10 +52,10 @@ export function createJourney(canvas, { lite }) {
     real.rotation.y = Math.PI; real.position.z = -0.09;
     portrait.add(back, hero, real);
     portrait.position.set(0, 2.85, -8.4);
-    world.interiors.kahani.add(portrait);
+    world.interiors.about.add(portrait);
   }
 
-  // Kaam: seven freestanding frames down both sides of the hall.
+  // Work: seven freestanding frames down both sides of the hall.
   const works = PROJECTS.map((p, i) => {
     const s = i % 2 ? 1 : -1, g = new THREE.Group(), [w, h] = p.wide ? [4.8, 3] : [2.36, 4.2];
     const poster = image(`./work/${p.id}.webp`);
@@ -65,11 +67,11 @@ export function createJourney(canvas, { lite }) {
     const normal = V(-s * 0.72, 0, 0.69).normalize();
     g.position.set(s * 4.5, 2.95, -4 - i * 3.25);
     g.rotation.y = Math.atan2(normal.x, normal.z);
-    world.interiors.kaam.add(g);
+    world.interiors.work.add(g);
     return { p, g, screen, normal, poster, video: null };
   });
 
-  // Auzaar: hanging name boards that light up with the picked goal.
+  // Tools: hanging name boards that light up with the picked goal.
   const boards = TOOLS.map((t, i) => {
     const g = new THREE.Group();
     const face = new THREE.MeshBasicMaterial({ map: textTexture(t, { w: 512, h: 200, bg: '#ffffff', fg: COLORS.ink, size: 84 }) });
@@ -77,7 +79,7 @@ export function createJourney(canvas, { lite }) {
     for (const s of [-1, 1]) g.add(new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.5, 0.04).translate(s * 0.9, 0.1, 0), woodMat));
     g.position.set((i % 3 - 1) * 2.75, 4.35 - Math.floor(i / 3) * 1.38, -10.4 + Math.abs(i % 3 - 1) * 0.35);
     g.rotation.y = (1 - i % 3) * 0.2;
-    world.interiors.auzaar.add(g);
+    world.interiors.tools.add(g);
     return { t, g, face, on: 0, goal: 0 };
   });
 
@@ -92,13 +94,13 @@ export function createJourney(canvas, { lite }) {
     const wide = (id, p, x, y, z, sx = 0, ly = 14) => add(id, p, [x * far, ly + (y - ly) * far, z * far], [0, ly, 0], { sx: portraitView ? 0 : sx, sy: portraitView ? (id === 'top' ? 0.13 : 0.08) : 0, fov: outFov });
     const door = (id, p, room) => { const r = ROOMS[room]; add(id, p, [r.x, r.y + 2.5, r.z + 9], [r.x, r.y + 2.5, r.z - 8], { door: true }); };
 
-    const k = ROOMS.kahani, a = ROOMS.auzaar, u = ROOMS.hunar, b = ROOMS.baat, w = ROOMS.kaam;
+    const k = ROOMS.about, a = ROOMS.tools, u = ROOMS.skills, b = ROOMS.contact, w = ROOMS.work;
     const kPose = (dz) => [[k.x, k.y + 2.7, k.z - dz], [k.x, k.y + 2.75, k.z - 9]];
     const kShift = portraitView ? { sy: 0.2 } : { sx: 0.2 };
-    wide('top', 0, 6, 5, 80, 0.16); wide('top', 0.3, 3, 9, 70, 0.16); door('top', 0.72, 'kahani');
-    add('kahani', 0, ...kPose(portraitView ? -0.5 : 0.6), kShift);
-    add('kahani', 0.7, ...kPose(portraitView ? 0 : 1.3), kShift);
-    door('hub-1', 0.2, 'kahani'); wide('hub-1', 0.45, 40, 20, 62); wide('hub-1', 0.6, 30, 12, 64); door('hub-1', 0.82, 'kaam');
+    wide('top', 0, 6, 5, 80, 0.2); wide('top', 0.3, 3, 9, 70, 0.2); door('top', 0.72, 'about');
+    add('about', 0, ...kPose(portraitView ? -0.5 : 0.6), kShift);
+    add('about', 0.7, ...kPose(portraitView ? 0 : 1.3), kShift);
+    door('hub-1', 0.2, 'about'); wide('hub-1', 0.45, 40, 20, 62); wide('hub-1', 0.6, 30, 12, 64); door('hub-1', 0.82, 'work');
 
     const N = works.length, len = N + 1;
     works.forEach((f, i) => {
@@ -109,22 +111,22 @@ export function createJourney(canvas, { lite }) {
       const dist = portraitView ? (small ? 5 : 8.1) : f.p.wide ? 5.8 : 6.4;
       const eye = c.clone().addScaledVector(f.normal, dist);
       const sh = portraitView ? { sy: 0.15 } : { sx: i % 2 ? -0.17 : 0.17 };
-      add('kaam', Math.max(0, i - 0.2) / len, eye.toArray(), c.toArray(), sh);
-      add('kaam', (i + 0.2) / len, eye.clone().addScaledVector(f.normal, -0.25).toArray(), c.toArray(), sh);
+      add('work', Math.max(0, i - 0.2) / len, eye.toArray(), c.toArray(), sh);
+      add('work', (i + 0.2) / len, eye.clone().addScaledVector(f.normal, -0.25).toArray(), c.toArray(), sh);
     });
-    add('kaam', (N - 0.15) / len, [w.x, w.y + 3, w.z - 14], [w.x, w.y + 3, w.z - 30]);
-    door('hub-2', 0.2, 'kaam'); wide('hub-2', 0.45, -44, 30, 58); wide('hub-2', 0.6, -30, 24, 62); door('hub-2', 0.82, 'hunar');
-    add('hunar', 0, [u.x, u.y + 2.7, u.z - 1.6], [u.x, u.y + 2.6, u.z - 15]);
-    add('hunar', 0.84, [u.x, u.y + 2.7, u.z - 4], [u.x, u.y + 2.6, u.z - 15]);
-    door('hub-3', 0.2, 'hunar'); wide('hub-3', 0.45, 36, 32, 60); wide('hub-3', 0.6, 22, 28, 62); door('hub-3', 0.82, 'auzaar');
+    add('work', (N - 0.15) / len, [w.x, w.y + 3, w.z - 14], [w.x, w.y + 3, w.z - 30]);
+    door('hub-2', 0.2, 'work'); wide('hub-2', 0.45, -44, 30, 58); wide('hub-2', 0.6, -30, 24, 62); door('hub-2', 0.82, 'skills');
+    add('skills', 0, [u.x, u.y + 2.7, u.z - 1.6], [u.x, u.y + 2.6, u.z - 15]);
+    add('skills', 0.84, [u.x, u.y + 2.7, u.z - 4], [u.x, u.y + 2.6, u.z - 15]);
+    door('hub-3', 0.2, 'skills'); wide('hub-3', 0.45, 36, 32, 60); wide('hub-3', 0.6, 22, 28, 62); door('hub-3', 0.82, 'tools');
     const aS = portraitView ? { sy: 0.24 } : { sx: 0.22 };
-    add('auzaar', 0, [a.x, a.y + 2.6, a.z - (portraitView ? -1.4 : 1.6)], [a.x, a.y + 2.6, a.z - 10], aS);
-    add('auzaar', 0.6, [a.x, a.y + 2.6, a.z - (portraitView ? -1 : 2.2)], [a.x, a.y + 2.6, a.z - 10], aS);
-    door('hub-4', 0.2, 'auzaar'); wide('hub-4', 0.45, -36, 8, 62); wide('hub-4', 0.6, -20, 26, 60); door('hub-4', 0.82, 'baat');
+    add('tools', 0, [a.x, a.y + 2.6, a.z - (portraitView ? -1.4 : 1.6)], [a.x, a.y + 2.6, a.z - 10], aS);
+    add('tools', 0.6, [a.x, a.y + 2.6, a.z - (portraitView ? -1 : 2.2)], [a.x, a.y + 2.6, a.z - 10], aS);
+    door('hub-4', 0.2, 'tools'); wide('hub-4', 0.45, -36, 8, 62); wide('hub-4', 0.6, -20, 26, 60); door('hub-4', 0.82, 'contact');
     const bS = { sx: portraitView ? 0 : 0.2 };
-    add('baat', 0, [b.x, b.y + 2.6, b.z - 1.2], [b.x, b.y + 2.7, b.z - 9], bS);
-    add('baat', 0.8, [b.x, b.y + 2.6, b.z - 2], [b.x, b.y + 2.7, b.z - 9], bS);
-    door('end', 0.25, 'baat'); wide('end', 1, 0, 12, 84);
+    add('contact', 0, [b.x, b.y + 2.6, b.z - 1.2], [b.x, b.y + 2.7, b.z - 9], bS);
+    add('contact', 0.8, [b.x, b.y + 2.6, b.z - 2], [b.x, b.y + 2.7, b.z - 9], bS);
+    door('end', 0.25, 'contact'); wide('end', 1, 0, 12, 84);
 
     boards.forEach((q, i) => { const f = portraitView ? 0.66 : 0.74; q.size = f; q.g.position.x = (i % 3 - 1) * 2.75 * f; q.g.position.y = 4.35 - Math.floor(i / 3) * 1.38 * f - (portraitView ? 0.6 : 0); });
 
@@ -153,7 +155,7 @@ export function createJourney(canvas, { lite }) {
 
   // ---- Direct flight from anywhere to a room, always by way of the full castle ----
   let flight = null;
-  const hub = { kahani: 'top', kaam: 'hub-1', hunar: 'hub-2', auzaar: 'hub-3', baat: 'hub-4' };
+  const hub = { about: 'top', work: 'hub-1', skills: 'hub-2', tools: 'hub-3', contact: 'hub-4' };
   function fly(id, fromT, done) {
     const from = [...pose], order = ORDER.indexOf(id), legs = [];
     const here = Math.floor(fromT), room = ORDER[here];
@@ -228,14 +230,14 @@ export function createJourney(canvas, { lite }) {
     portrait.rotation.y = flip * Math.PI + (still ? 0 : Math.sin(time * 0.7) * 0.05);
     boards.forEach((b, i) => {
       b.on += (b.goal - b.on) * (still ? 1 : 1 - Math.exp(-8 * dt));
-      b.face.color.setRGB(0.3 + b.on * 0.7, 0.38 + b.on * 0.12, 0.62 - b.on * 0.59);
+      b.face.color.setRGB(0.4 + b.on * 0.6, 0.31 + b.on * 0.16, 0.23 - b.on * 0.2);
       b.g.rotation.z = still ? 0 : Math.sin(time * 1.3 + i) * (0.015 + b.on * 0.035);
       b.g.scale.setScalar(b.size * (1 + b.on * 0.07));
     });
     setVideo(!flight && t >= 2.9 && t < 4 ? Math.round((t - 3) * (works.length + 1)) : -1);
     world.update(time, dt, camera, Math.floor(t / 2), still);
 
-    if (composer) { bloom.strength += ((inside ? 0 : 0.3) - bloom.strength) * Math.min(1, dt * 6); bloom.enabled = bloom.strength > 0.01; composer.render(dt); } else renderer.render(scene, camera);
+    if (composer) { bloom.strength += ((inside ? 0 : glow) - bloom.strength) * Math.min(1, dt * 6); bloom.enabled = bloom.strength > 0.01; composer.render(dt); } else renderer.render(scene, camera);
 
     // Step quality down on slow machines instead of stuttering.
     if (!still && ++frames > 40 && dt < 0.2) {
@@ -257,6 +259,7 @@ export function createJourney(canvas, { lite }) {
 
   resize();
   return {
+    setTheme(name) { glow = THEMES[name].bloom; world.setTheme(name); },
     draw, resize, fly, pick, pointer,
     get flying() { return !!flight; },
     get info() { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, dpr, bloom: !!composer }; },

@@ -3,9 +3,22 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-export const COLORS = {
-  ink: '#0b1533', night: '#132350', lantern: '#ffb52e', vermilion: '#e4412b',
-  sky: '#38a9ff', paper: '#f3f6ff', wood: '#4a2417',
+export const COLORS = { ink: '#0b0807', lantern: '#ffb52e', vermilion: '#e4412b' };
+
+// Every colour that changes between the two themes. `rooms` is [wall, floor].
+export const THEMES = {
+  dark: {
+    sky: '#060404', fog: [62, 178], wall: '#e2cdb0', wood: '#52240f', roof: '#4a3f3c', stone: '#3a2c26',
+    glow: '#ffb765', lantern: '#ffb840', modRoof: '#1d1412', modWood: '#4a2010', moon: '#d99a3d', papers: '#ffe6bd',
+    sun: ['#ffd9ad', 2.1], hemi: ['#ffb271', '#7a2c0c', 1.15], beam: '#4a2417', view: '#060404', bloom: 0.28, room: 1,
+    rooms: { about: ['#c8741a', '#d9ad66'], work: ['#94190f', '#4a2015'], skills: ['#6b120c', '#4d2a1a'], tools: ['#2a1711', '#a8702c'], contact: ['#c8741a', '#d9ad66'] },
+  },
+  light: {
+    sky: '#f7ecd9', fog: [80, 230], wall: '#fffaf0', wood: '#8d4a28', roof: '#5b504c', stone: '#b9a78f',
+    glow: '#ffe3ad', lantern: '#ffb52e', modRoof: '#a99a88', modWood: '#c08a5f', moon: '#ffc24d', papers: '#ffffff',
+    sun: ['#fff3da', 2.9], hemi: ['#ffffff', '#ffd9a0', 1.9], beam: '#d9a468', view: '#f7ecd9', bloom: 0, room: 0.52,
+    rooms: { about: ['#ffcf73', '#fff0cf'], work: ['#f6dfb6', '#e9cfa3'], skills: ['#ffd98f', '#fff0cf'], tools: ['#f3e2c2', '#ffe1a3'], contact: ['#ffcf73', '#fff0cf'] },
+  },
 };
 
 const TIERS = [
@@ -17,11 +30,11 @@ const TIERS = [
 
 // x, y: door base centre. z: front wall. w, h, d: room size. dw, dh: door size.
 export const ROOMS = {
-  kahani: { name: 'Kahani', x: -9, y: 10, z: 11, w: 12, h: 6, d: 16, dw: 5.6, dh: 4.6, wall: '#f0a11f', floor: '#ffdf9a' },
-  kaam: { name: 'Kaam', x: 0, y: 0, z: 14, w: 15, h: 7, d: 27, dw: 8.4, dh: 5.8, wall: '#a82519', floor: '#5c2a1c' },
-  hunar: { name: 'Hunar', x: 9, y: 10, z: 11, w: 12, h: 6, d: 16, dw: 5.6, dh: 4.6, wall: '#1d63d8', floor: '#9fd0ff' },
-  auzaar: { name: 'Auzaar', x: 0, y: 19, z: 8.5, w: 13, h: 5.6, d: 14, dw: 5.4, dh: 4.2, wall: '#1b2f74', floor: '#f2b650' },
-  baat: { name: 'Baat', x: 0, y: 27.5, z: 6, w: 11, h: 5.4, d: 10, dw: 4.6, dh: 3.9, wall: '#f0a11f', floor: '#ffe3a8' },
+  about: { name: 'About', x: -9, y: 10, z: 11, w: 12, h: 6, d: 16, dw: 5.6, dh: 4.6, wall: '#f0a11f', floor: '#ffdf9a' },
+  work: { name: 'Work', x: 0, y: 0, z: 14, w: 15, h: 7, d: 27, dw: 8.4, dh: 5.8, wall: '#a82519', floor: '#5c2a1c' },
+  skills: { name: 'Skills', x: 9, y: 10, z: 11, w: 12, h: 6, d: 16, dw: 5.6, dh: 4.6, wall: '#1d63d8', floor: '#9fd0ff' },
+  tools: { name: 'Tools', x: 0, y: 19, z: 8.5, w: 13, h: 5.6, d: 14, dw: 5.4, dh: 4.2, wall: '#1b2f74', floor: '#f2b650' },
+  contact: { name: 'Contact', x: 0, y: 27.5, z: 6, w: 11, h: 5.4, d: 10, dw: 4.6, dh: 3.9, wall: '#f0a11f', floor: '#ffe3a8' },
 };
 
 // Same layout on every visit.
@@ -48,8 +61,8 @@ const shojiTexture = () => canvasTexture(256, 256, (g, w, h) => {
 });
 const tileTexture = () => canvasTexture(64, 64, (g) => {
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 64);
-  g.fillStyle = '#9fb0d8'; g.fillRect(0, 0, 14, 64);
-  g.fillStyle = '#c9d4ee'; g.fillRect(14, 54, 50, 10);
+  g.fillStyle = '#a39a96'; g.fillRect(0, 0, 14, 64);
+  g.fillStyle = '#cdc5c1'; g.fillRect(14, 54, 50, 10);
 }, true);
 const plankTexture = () => canvasTexture(128, 128, (g) => {
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 128);
@@ -242,7 +255,7 @@ export function buildCastle(scene, { lite }) {
   }
 
   // Rooms
-  const interiors = {};
+  const interiors = {}, roomMats = {};
   for (const [id, r] of Object.entries(ROOMS)) {
     const g = new THREE.Group();
     g.position.set(r.x, r.y + 0.05, r.z - 0.45);
@@ -250,10 +263,11 @@ export function buildCastle(scene, { lite }) {
     const wall = lit(r.wall), wood = lit('#4a2417', 0.5), floorTex = plank.clone();
     floorTex.repeat.set(r.w / 2.4, r.d / 2.4); floorTex.needsUpdate = true;
     const floor = lit(r.floor, 0.3, { map: floorTex });
+    roomMats[id] = { wall, wood, floor };
     const mk = (geo, m) => { const o = new THREE.Mesh(geo, m); g.add(o); return o; };
     mk(new THREE.PlaneGeometry(r.w, r.d).rotateX(-Math.PI / 2).translate(0, 0, -r.d / 2), floor);
     mk(new THREE.PlaneGeometry(r.w, r.d).rotateX(Math.PI / 2).translate(0, r.h, -r.d / 2), wood);
-    if (id !== 'baat') mk(new THREE.PlaneGeometry(r.w, r.h).translate(0, r.h / 2, -r.d), wall);
+    if (id !== 'contact') mk(new THREE.PlaneGeometry(r.w, r.h).translate(0, r.h / 2, -r.d), wall);
     for (const s of [-1, 1]) mk(new THREE.PlaneGeometry(r.d, r.h).rotateY(-s * Math.PI / 2).translate(s * r.w / 2, r.h / 2, -r.d / 2), wall);
     const beams = [];
     for (let z = 0.6; z < r.d; z += 3.1) {
@@ -264,9 +278,9 @@ export function buildCastle(scene, { lite }) {
     beams.push(box(r.w, 0.3, 0.3, 0, 0.15, -r.d + 0.15), box(r.w, 0.22, 0.24, 0, r.h * 0.86, -r.d + 0.12));
     mk(mergeGeometries(beams), wood);
     const lamps = [];
-    for (let z = id === 'hunar' ? 13 : 2.2; z < r.d; z += id === 'kaam' ? 6.2 : 4) for (const s of [-1, 1]) lamps.push(new THREE.SphereGeometry(0.36, 14, 10).scale(1, 1.3, 1).translate(s * (r.w / 2 - 1.1), r.h - 1.1, -z));
+    for (let z = id === 'skills' ? 13 : 2.2; z < r.d; z += id === 'work' ? 6.2 : 4) for (const s of [-1, 1]) lamps.push(new THREE.SphereGeometry(0.36, 14, 10).scale(1, 1.3, 1).translate(s * (r.w / 2 - 1.1), r.h - 1.1, -z));
     mk(mergeGeometries(lamps), mats.lantern);
-    if (id === 'baat') {
+    if (id === 'contact') {
       // A round window that looks straight out at the moon.
       const s = new THREE.Shape([[-r.w / 2, 0], [r.w / 2, 0], [r.w / 2, r.h], [-r.w / 2, r.h]].map((p) => new THREE.Vector2(...p)));
       s.holes.push(new THREE.Path().absarc(0, 2.8, 1.9, 0, Math.PI * 2, true));
@@ -279,9 +293,9 @@ export function buildCastle(scene, { lite }) {
   }
   // The top room's window needs a hole in the castle's back wall too.
   const moonView = new THREE.Mesh(new THREE.CircleGeometry(2.3, 40), new THREE.MeshBasicMaterial({ color: '#1a2f6b' }));
-  moonView.position.set(0, ROOMS.baat.y + 2.85, ROOMS.baat.z - 0.45 - ROOMS.baat.d - 0.3);
+  moonView.position.set(0, ROOMS.contact.y + 2.85, ROOMS.contact.z - 0.45 - ROOMS.contact.d - 0.3);
   const moonDisc = new THREE.Mesh(new THREE.CircleGeometry(0.95, 40), new THREE.MeshBasicMaterial({ color: '#ffe9b8' }));
-  moonDisc.position.set(0.45, ROOMS.baat.y + 3.3, moonView.position.z + 0.05);
+  moonDisc.position.set(0.45, ROOMS.contact.y + 3.3, moonView.position.z + 0.05);
   castle.add(moonView, moonDisc);
 
   // ---- The endless world: tumbling rooms, stairs and lanterns ----
@@ -290,7 +304,8 @@ export function buildCastle(scene, { lite }) {
   const count = lite ? 150 : 300;
   const bodyGeo = new THREE.BoxGeometry(7, 4.6, 7), roofG = new THREE.ConeGeometry(6.6, 2.6, 4, 1).rotateY(Math.PI / 4).translate(0, 3.6, 0);
   const slabG = mergeGeometries([box(8.4, 0.5, 8.4, 0, -2.4, 0), ...[-1, 1].flatMap((a) => [-1, 1].map((b) => box(0.5, 4.8, 0.5, a * 3.5, 0, b * 3.5)))]);
-  const layers = [[bodyGeo, mats.glow], [roofG, toon('#1a3170')], [slabG, toon('#43232b')]].map(([g, m]) => new THREE.InstancedMesh(g, m, count));
+  mats.modRoof = toon('#000'); mats.modWood = toon('#000');
+  const layers = [[bodyGeo, mats.glow], [roofG, mats.modRoof], [slabG, mats.modWood]].map(([g, m]) => new THREE.InstancedMesh(g, m, count));
   const dummy = new THREE.Object3D(), tint = new THREE.Color();
   for (let i = 0; i < count; i++) {
     let x, y, z;
@@ -303,7 +318,7 @@ export function buildCastle(scene, { lite }) {
     const s = 0.8 + rnd() * 1.1; dummy.scale.set(s * (rnd() > 0.7 ? 2 : 1), s, s);
     dummy.updateMatrix();
     layers.forEach((l) => l.setMatrixAt(i, dummy.matrix));
-    layers[0].setColorAt(i, tint.setScalar(0.2 + rnd() * 0.42));
+    layers[0].setColorAt(i, tint.setScalar(0.3 + rnd() * 0.6));
   }
   layers.forEach((l) => { l.frustumCulled = false; world.add(l); });
 
@@ -343,11 +358,25 @@ export function buildCastle(scene, { lite }) {
   Object.assign(moonLight.shadow.camera, { left: -42, right: 42, top: 46, bottom: -30, near: 10, far: 160 });
   moonLight.shadow.bias = -0.0006; moonLight.shadow.normalBias = 0.12;
   const roomLight = new THREE.PointLight('#ffdba0', 14, 26, 1.5);
-  scene.add(moonLight, new THREE.HemisphereLight('#8fb0ff', '#ff9d45', 1.25), roomLight);
+  const hemi = new THREE.HemisphereLight('#fff', '#fff', 1);
+  scene.add(moonLight, hemi, roomLight);
+
+  function setTheme(name) {
+    const t = THEMES[name];
+    for (const k of ['wall', 'wood', 'roof', 'stone', 'glow', 'lantern', 'modRoof', 'modWood']) mats[k].color.set(t[k]);
+    scene.background.set(t.sky); scene.fog.color.set(t.sky); [scene.fog.near, scene.fog.far] = t.fog;
+    moon.material.color.set(t.moon); moonDisc.material.color.set(t.moon); moonView.material.color.set(t.view); papers.material.color.set(t.papers);
+    moonLight.color.set(t.sun[0]); moonLight.intensity = t.sun[1];
+    hemi.color.set(t.hemi[0]); hemi.groundColor.set(t.hemi[1]); hemi.intensity = t.hemi[2];
+    for (const [id, m] of Object.entries(roomMats)) {
+      const paint = (mat, c) => { mat.color.set(c).multiplyScalar(t.room); mat.emissive.copy(mat.color); };
+      paint(m.wall, t.rooms[id][0]); paint(m.floor, t.rooms[id][1]); paint(m.wood, t.beam);
+    }
+  }
 
   const v = new THREE.Vector3();
   return {
-    castle, doors, interiors, clickable, roomLight, mats,
+    setTheme, castle, doors, interiors, clickable, roomLight, mats,
     highlight: null,
     update(time, dt, camera, turn, still) {
       for (const [id, d] of Object.entries(doors)) {

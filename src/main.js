@@ -15,7 +15,7 @@ await Promise.race([Promise.all([document.fonts.load('80px "Dela Gothic One"', '
 
 // Without WebGL, or with reduced motion, the site is a normal page with a still castle on top.
 let journey = null;
-try { journey = createJourney($('#stage'), { lite }); } catch (e) { console.warn('3D view is off:', e.message); $('#stage').remove(); }
+try { journey = createJourney($('#stage'), { lite, theme: root.dataset.theme || 'dark' }); } catch (e) { console.warn('3D view is off:', e.message); $('#stage').remove(); }
 const flat = still || !journey;
 root.classList.add(flat ? 'flat' : 'journey');
 journey?.resize();
@@ -35,6 +35,19 @@ measure();
 new ResizeObserver(measure).observe(document.body);
 
 const lenis = flat ? null : new Lenis({ lerp: 0.11, wheelMultiplier: 0.95 });
+
+// ---- Dark and light theme ----
+const themeBtn = $('#theme-btn');
+function setTheme(name, save) {
+  if (name === 'light') root.dataset.theme = 'light'; else delete root.dataset.theme;
+  themeBtn.setAttribute('aria-label', name === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+  $('meta[name=theme-color]').content = name === 'light' ? '#fffaf2' : '#070505';
+  journey?.setTheme(name);
+  if (flat) journey?.draw(0.3, 1, 0.016, true);
+  if (save) try { localStorage.setItem('theme', name); } catch { /* private window: the choice lasts for this visit */ }
+}
+setTheme(root.dataset.theme || 'dark');
+themeBtn.addEventListener('click', () => setTheme(root.dataset.theme === 'light' ? 'dark' : 'light', true));
 
 // ---- Moving between rooms ----
 const menu = $('#menu'), menuBtn = $('#menu-btn');
@@ -64,18 +77,18 @@ document.addEventListener('click', (e) => {
   if (a) { e.preventDefault(); go(a.dataset.go); }
 });
 
-// ---- Kaam: one caption per frame ----
+// ---- Work: one caption per frame ----
 const works = $$('.work'), count = $('.count');
 let active = -1;
 function setWork(i) {
   if (i === active) return;
   active = i;
-  $('#kaam').classList.toggle('swap', i % 2 === 1);
+  $('#work').classList.toggle('swap', i % 2 === 1);
   works.forEach((w, k) => { w.classList.toggle('on', k === i); w.classList.toggle('past', k < i); w.inert = k !== i; });
   count.textContent = `${i + 1} / ${works.length}`;
 }
 
-// ---- Hunar: a deck of pose cards that deals itself out with the scroll ----
+// ---- Skills: a deck of pose cards that deals itself out with the scroll ----
 const cards = $$('.card'), deck = $('.deck');
 function placeCards(p) {
   const at = clamp(p / 0.78, 0, 1) * (cards.length - 1), w = cards[0].offsetWidth, gap = Math.min(w * 1.08, innerWidth * 0.86);
@@ -92,7 +105,7 @@ function flip(card, on) {
   $(on ? '.back .btn' : '.front', card).focus({ preventScroll: true });
 }
 const scrollToCard = (i) => {
-  const s = $('#hunar');
+  const s = $('#skills');
   lenis?.scrollTo(s.offsetTop + s.offsetHeight * 0.78 * (i / (cards.length - 1)) + 2, { duration: 0.7 });
 };
 cards.forEach((c, i) => {
@@ -102,7 +115,7 @@ cards.forEach((c, i) => {
 });
 deck.addEventListener('keydown', (e) => { const c = e.target.closest('.card.turned'); if (e.key === 'Escape' && c) flip(c, false); });
 
-// ---- Auzaar: pick a goal, see its tools light up ----
+// ---- Tools: pick a goal, see its tools light up ----
 const service = $('#f-service');
 let goal = GOALS[0];
 function setGoal(i) {
@@ -114,8 +127,8 @@ function setGoal(i) {
 }
 $$('.goal').forEach((b, i) => b.addEventListener('click', () => setGoal(i)));
 setGoal(0);
-$('#goal-go').addEventListener('click', () => { service.value = goal.service; go('baat'); });
-$$('[data-service]').forEach((b) => b.addEventListener('click', () => { service.value = b.dataset.service; go('baat'); }));
+$('#goal-go').addEventListener('click', () => { service.value = goal.service; go('contact'); });
+$$('[data-service]').forEach((b) => b.addEventListener('click', () => { service.value = b.dataset.service; go('contact'); }));
 
 // ---- Project dialog ----
 const wd = $('#work-dialog');
@@ -125,13 +138,13 @@ $$('[data-work]').forEach((b) => b.addEventListener('click', () => {
   media.className = `wd-media ${p.wide ? 'wide' : 'tall'}`;
   const el = p.video
     ? Object.assign(document.createElement('video'), { src: `./work/${p.id}.mp4`, poster: `./work/${p.id}.webp`, controls: true, autoplay: !still, playsInline: true })
-    : Object.assign(document.createElement('img'), { src: `./work/${p.id}.webp`, alt: `${p.title} ka screenshot` });
+    : Object.assign(document.createElement('img'), { src: `./work/${p.id}.webp`, alt: `Screenshot of ${p.title}` });
   media.replaceChildren(el);
   $('#wd-title').textContent = p.title;
   $('.kind', wd).textContent = p.kind;
   $('.more', wd).textContent = p.more;
-  $('.role', wd).textContent = `Mera role: ${p.role}`;
-  $('.source', wd).textContent = p.source ? `${p.source}. Yeh 30 second ka preview hai.` : '';
+  $('.role', wd).textContent = `My role: ${p.role}`;
+  $('.source', wd).textContent = p.source ? `${p.source}. This is a 30-second preview.` : '';
   const a = $('a', wd); a.hidden = !p.link; if (p.link) { a.href = p.link; a.textContent = p.linkText; }
   openDialog(wd);
 }));
@@ -145,10 +158,10 @@ const form = $('#form'), pose = $('.talk-pose'), when = $('.when');
 const setPose = (p) => { pose.src = `./poses/${p}.webp`; if (!still) pose.animate([{ transform: 'translateY(4%) scale(.97)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.23,1,.32,1)' }); };
 form.addEventListener('change', (e) => { if (e.target.name === 'kind') when.hidden = !['Call', 'Meeting', 'Booking'].includes(e.target.value); });
 const rules = {
-  name: (v) => (v ? '' : 'Apna naam likhiye.'),
-  phone: (v) => (v.replace(/\D/g, '').length >= 10 && v.replace(/\D/g, '').length <= 15 && /^[+\d\s()-]+$/.test(v) ? '' : 'Poora number likhiye, kam se kam 10 digit.'),
-  email: (v) => (!v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Email aisa hona chahiye: naam@example.com'),
-  message: (v) => (v ? '' : 'Ek line mein bataiye ki kya chahiye.'),
+  name: (v) => (v ? '' : 'Enter your name.'),
+  phone: (v) => (v.replace(/\D/g, '').length >= 10 && v.replace(/\D/g, '').length <= 15 && /^[+\d\s()-]+$/.test(v) ? '' : 'Enter the full number, at least 10 digits.'),
+  email: (v) => (!v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Use an email like this: name@example.com'),
+  message: (v) => (v ? '' : 'Say in one line what you need.'),
 };
 function check(name) {
   const el = form.elements[name], msg = rules[name](el.value.trim());
@@ -162,16 +175,16 @@ form.addEventListener('submit', (e) => {
   const bad = Object.keys(rules).filter((n) => !check(n));
   if (bad.length) { setPose('facepalm'); form.elements[bad[0]].focus(); return; }
   const d = Object.fromEntries(new FormData(form)), v = (s) => String(s || '').trim();
-  const lines = ['Namaste Nakul, yeh message aapki website se hai.', '', `Kya chahiye: ${d.kind}`, `Naam: ${v(d.name)}`, `Phone: ${v(d.phone)}`];
+  const lines = ['Hello Nakul, this message is from your website.', '', `Request: ${d.kind}`, `Name: ${v(d.name)}`, `Phone: ${v(d.phone)}`];
   if (v(d.email)) lines.push(`Email: ${v(d.email)}`);
-  lines.push(`Kaam: ${d.service}`);
-  if (!when.hidden && d.when) lines.push(`Samay: ${new Date(d.when).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}`);
+  lines.push(`Service: ${d.service}`);
+  if (!when.hidden && d.when) lines.push(`Time: ${new Date(d.when).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}`);
   lines.push('', v(d.message));
   const url = `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`;
   const w = window.open(url, '_blank');
   if (w) w.opener = null;
   setPose('thanks');
-  $('#sent-text').textContent = `${v(d.name)}, aapki details bhar di hain.`;
+  $('#sent-text').textContent = `${v(d.name)}, your details are filled in.`;
   $('#sent-again').href = url;
   openDialog($('#sent'));
 });
@@ -198,7 +211,7 @@ if (!flat) {
     for (const off of ['pointerleave', 'blur']) b.addEventListener(off, () => journey.highlight(null));
   });
 }
-const NAMES = { kahani: 'Kahani', kaam: 'Kaam', hunar: 'Hunar', auzaar: 'Auzaar', baat: 'Baat' };
+const NAMES = { about: 'About', work: 'Work', skills: 'Skills', tools: 'Tools', contact: 'Contact' };
 
 function updatePage(t) {
   const i = Math.floor(t), p = t - i, id = ORDER[i], sec = sections[i];
@@ -209,12 +222,12 @@ function updatePage(t) {
   hubBox.classList.toggle('on', showHub);
   hubBox.inert = !showHub;
   if (sec.dataset.next) {
-    $('#hub-next span').textContent = `Agla kamra: ${NAMES[sec.dataset.next]}`;
+    $('#hub-next span').textContent = `Next room: ${NAMES[sec.dataset.next]}`;
     $$('#hub-rooms button').forEach((b) => b.classList.toggle('next', b.dataset.go === sec.dataset.next));
   }
   $('.hero').style.setProperty('--out', id === 'top' ? clamp((p - 0.12) / 0.26, 0, 1) : 1);
   $('.hero').inert = id !== 'top' || p > 0.36;
-  if (id === 'kaam') setWork(clamp(Math.round(p * (works.length + 1)), 0, works.length - 1));
+  if (id === 'work') setWork(clamp(Math.round(p * (works.length + 1)), 0, works.length - 1));
   placeCards(t >= 5 ? clamp(t - 5, 0, 1) : 0);
   const room = id.startsWith('hub') || id === 'top' || id === 'end' ? null : id;
   $$('#menu a').forEach((a) => (a.dataset.go === room ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
