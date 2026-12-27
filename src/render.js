@@ -37,7 +37,7 @@ export const SLOTS = {
     <a href="tel:${tel}">${esc(CONTACT.phone)}</a>
     <a href="mailto:${CONTACT.email}">${esc(CONTACT.email)}</a>`,
   schema: () => `<script type="application/ld+json">${JSON.stringify({
-    '@context': 'https://schema.org', '@type': 'Person', name: 'Nakul Vyas', url: 'https://nakulvyas.in/',
+    '@context': 'https://schema.org', '@type': 'Person', name: 'Nakul Vyas', url: 'https://www.nakulvyas.in/',
     jobTitle: 'Video editor, web developer, designer and digital marketer', email: CONTACT.email, telephone: tel,
     address: { '@type': 'PostalAddress', addressLocality: 'Jalna', addressRegion: 'Maharashtra', addressCountry: 'IN' },
     knowsAbout: SERVICES.map((s) => s.id),

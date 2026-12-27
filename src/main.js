@@ -133,8 +133,8 @@ $$('[data-service]').forEach((b) => b.addEventListener('click', () => { service.
 // ---- Project dialog ----
 const wd = $('#work-dialog');
 const openDialog = (d) => { d.showModal(); lenis?.stop(); };
-$$('[data-work]').forEach((b) => b.addEventListener('click', () => {
-  const p = PROJECTS[b.dataset.work], media = $('.wd-media', wd);
+function openWork(i) {
+  const p = PROJECTS[i], media = $('.wd-media', wd);
   media.className = `wd-media ${p.wide ? 'wide' : 'tall'}`;
   const el = p.video
     ? Object.assign(document.createElement('video'), { src: `./work/${p.id}.mp4`, poster: `./work/${p.id}.webp`, controls: true, autoplay: !still, playsInline: true })
@@ -147,7 +147,8 @@ $$('[data-work]').forEach((b) => b.addEventListener('click', () => {
   $('.source', wd).textContent = p.source ? `${p.source}. This is a 30-second preview.` : '';
   const a = $('a', wd); a.hidden = !p.link; if (p.link) { a.href = p.link; a.textContent = p.linkText; }
   openDialog(wd);
-}));
+}
+$$('[data-work]').forEach((b) => b.addEventListener('click', () => openWork(b.dataset.work)));
 $$('dialog').forEach((d) => {
   d.addEventListener('close', () => { lenis?.start(); $('.wd-media', d)?.replaceChildren(); });
   d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
@@ -156,7 +157,14 @@ $$('dialog').forEach((d) => {
 // ---- Contact form: checks the fields, then opens WhatsApp with everything filled in ----
 const form = $('#form'), pose = $('.talk-pose'), when = $('.when');
 const setPose = (p) => { pose.src = `./poses/${p}.webp`; if (!still) pose.animate([{ transform: 'translateY(4%) scale(.97)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.23,1,.32,1)' }); };
-form.addEventListener('change', (e) => { if (e.target.name === 'kind') when.hidden = !['Call', 'Meeting', 'Booking'].includes(e.target.value); });
+const setKind = (kind) => { when.hidden = !['Call', 'Meeting', 'Booking'].includes(kind); };
+form.addEventListener('change', (e) => { if (e.target.name === 'kind') setKind(e.target.value); });
+// The guide opens the form with the right choices already made.
+function startForm({ service: s, kind }) {
+  if (s) service.value = s;
+  if (kind) { form.elements.kind.value = kind; setKind(kind); }
+  go('contact');
+}
 const rules = {
   name: (v) => (v ? '' : 'Enter your name.'),
   phone: (v) => (v.replace(/\D/g, '').length >= 10 && v.replace(/\D/g, '').length <= 15 && /^[+\d\s()-]+$/.test(v) ? '' : 'Enter the full number, at least 10 digits.'),
@@ -191,7 +199,7 @@ form.addEventListener('submit', (e) => {
 
 // ---- Guide ----
 const blob = createBlob($('#blob'), still);
-createGuide({ go, blob, still });
+createGuide({ go, openWork, startForm, setTheme, blob, still });
 
 // ---- Pointer: the camera leans a little, and castle doors are clickable ----
 const hubBox = $('#hub');

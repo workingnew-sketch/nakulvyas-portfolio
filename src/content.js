@@ -57,22 +57,3 @@ export const GOALS = [
   { label: 'A brand look', service: 'Graphic design', tools: ['Figma', 'Canva', 'Gemini'], how: 'Concepts with Gemini, logo in Figma, templates in Canva.' },
   { label: 'An AI video', service: 'AI images and video', tools: ['Gemini', 'ChatGPT', 'Premiere Pro', 'After Effects'], how: 'Shots from prompts, edit in Premiere Pro, finish in After Effects.' },
 ];
-
-// The guide shows and speaks `text`. `words` are what it listens for, first match wins.
-// It answers in English but still understands common Hindi words.
-export const GUIDE = {
-  hello: { pose: 'call-me', text: 'I am Nakul\'s guide. Where shall we go? Speak, type or pick one.' },
-  price: { pose: 'steeple', text: 'The price depends on the work. Send the details and Nakul will reply on WhatsApp.', words: ['price', 'pricing', 'rate', 'rates', 'cost', 'much', 'charge', 'budget', 'fees', 'paisa', 'paise', 'kitna', 'kitne', 'पैसा', 'पैसे', 'कितना', 'कितने'] },
-  place: { pose: 'lookout', text: 'Nakul works from Jalna, Maharashtra.', words: ['jalna', 'where', 'location', 'based', 'city', 'kahan', 'कहाँ', 'कहां'] },
-  contact: { pose: 'call-me', text: 'Want to talk? It is the room at the very top.', go: 'contact', words: ['contact', 'book', 'booking', 'hire', 'call', 'talk', 'whatsapp', 'message', 'meeting', 'email', 'number', 'phone', 'baat', 'बात'] },
-  tools: { pose: 'cuff', text: 'Want to see the tools? Come along.', go: 'tools', words: ['tool', 'tools', 'software', 'apps', 'auzaar', 'औज़ार'] },
-  skills: { pose: 'measure', text: 'Here are the eight skills. Turn a card over.', go: 'skills', words: ['service', 'skill', 'reel', 'website', 'video', 'ads', 'logo', 'design', 'edit', 'seo', 'hunar', 'हुनर', 'रील', 'वेबसाइट'] },
-  work: { pose: 'lookout', text: 'Let us go to the work hall.', go: 'work', words: ['work', 'project', 'portfolio', 'kaam', 'काम'] },
-  about: { pose: 'who-me', text: 'Come, let me tell you about Nakul.', go: 'about', words: ['about', 'who', 'story', 'nakul', 'kahani', 'kaun', 'कहानी', 'कौन'] },
-  home: { pose: 'lookout', text: 'Back outside the castle.', go: 'top', words: ['home', 'outside', 'start', 'back', 'castle', 'bahar', 'बाहर'] },
-  joke: { pose: 'laugh', text: 'My render got stuck at 99 percent. It is still there today.', words: ['joke', 'funny', 'laugh', 'mazak', 'मज़ाक'] },
-  thanks: { pose: 'thanks', text: 'Thank you!', words: ['thank', 'thanks', 'shukriya', 'शुक्रिया', 'धन्यवाद'] },
-  greet: { pose: 'handshake', text: 'Hello! Do you want to see the work, or talk to Nakul?', words: ['hello', 'hi', 'hey', 'namaste', 'नमस्ते'] },
-  lost: { pose: 'embarrassed', text: 'I did not get that. Try "show the work" or "I need a website".' },
-  sleep: { pose: 'sleep', text: 'Anyone there? I am right here.' },
-};
