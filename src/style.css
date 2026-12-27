@@ -74,18 +74,19 @@ main { position: relative; }
 
 /* Opening doors */
 #intro { display: none; }
-.js #intro { display: grid; place-content: center; justify-items: center; gap: 18px; position: fixed; z-index: 60; inset: 0; pointer-events: none; }
+.js #intro { display: grid; place-content: center; position: fixed; z-index: 60; inset: 0; pointer-events: none; }
 .shutter { position: absolute; top: 0; bottom: 0; width: 50.2%; background: var(--bg); transition: transform 1000ms var(--move-ease); }
 .shutter::after { content: ""; position: absolute; top: 0; bottom: 0; width: 14px; background: var(--vermilion); }
 .shutter.left { left: 0; } .shutter.left::after { right: 0; } .shutter.right { right: 0; } .shutter.right::after { left: 0; }
 .open > .shutter.left { transform: translateX(-101%); } .open > .shutter.right { transform: translateX(101%); }
-.mark { position: relative; width: min(56vw, 300px); height: auto; border-radius: 50%; }
-#intro p { position: relative; padding: 4px 16px; background: var(--bg); font-size: 20px; }
-.mark, #intro p { transition: opacity 260ms ease, transform 260ms var(--out-ease); }
-#intro.open .mark, #intro.open p { opacity: 0; transform: scale(.96); }
-.mark { animation: logo 1000ms var(--move-ease) 120ms backwards; }
-#intro p { animation: logo 500ms var(--out-ease) 900ms backwards; }
-@keyframes logo { from { clip-path: inset(50% 0 50% 0); opacity: 0; } to { clip-path: inset(0); opacity: 1; } }
+/* The ring around the logo fills with --load (0 to 1): the real share of the site that has arrived. */
+.dial { position: relative; display: grid; place-items: center; width: min(66vw, 350px); aspect-ratio: 1; border-radius: 50%; background: var(--bg); transition: opacity 260ms ease, transform 260ms var(--out-ease); }
+#intro.open .dial { opacity: 0; transform: scale(.96); }
+.dial svg { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke-width: 2.6; }
+.dial .track { stroke: var(--chip); }
+.dial .fill { stroke: var(--kind); stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--load, 0)); transition: stroke-dashoffset 350ms linear; }
+/* The small logo shows first, while the sharp one downloads on top of it. */
+.mark { width: 86%; height: auto; border-radius: 50%; background: url(/logo-small.webp) center / cover; }
 
 /* Hero */
 .hero { --out: 0; overflow: hidden; }

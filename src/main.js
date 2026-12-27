@@ -10,8 +10,13 @@ const root = document.documentElement, clamp = (x, a, b) => Math.min(b, Math.max
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lite = matchMedia('(max-width: 820px), (pointer: coarse)').matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const loaded = (part) => root.style.setProperty('--load', part); // the ring; vite.config.js fills it up to 0.8
+
+loaded(0.8);
 
 await Promise.race([Promise.all([document.fonts.load('80px "Dela Gothic One"', 'Nakul'), document.fonts.load('18px "Anek Latin Variable"')]), wait(2500)]);
+loaded(0.92);
+await wait(50); // let the ring paint before building the castle blocks the page
 
 // Without WebGL, or with reduced motion, the site is a normal page with a still castle on top.
 let journey = null;
@@ -268,11 +273,13 @@ if (flat) {
   setTimeout(() => journey.freezeShadows(), 4000);
 }
 
-// ---- Opening: the mark draws itself, then the doors slide apart ----
+// ---- Opening: the ring closes, then the doors slide apart ----
 const intro = $('#intro');
 if (flat || document.hidden) intro.remove();
 else {
-  await wait(1500);
+  loaded(1);
+  await wait(Math.max(50, 1000 - performance.now())); // no flash on a fast connection
+  await Promise.race([Promise.all($('.fill', intro).getAnimations().map((a) => a.finished)), wait(1500)]); // the ring has closed
   intro.classList.add('open');
   root.classList.add('ready');
   setTimeout(() => intro.remove(), 1200);
