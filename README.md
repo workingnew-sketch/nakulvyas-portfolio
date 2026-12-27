@@ -23,11 +23,13 @@ A 3D castle with five rooms: About, Work, Skills, Tools and Contact. Built with 
 
 ## Publishing
 
-The live site is https://nakulvyas.in/, served by GitHub Pages from this repo. Every push to `main` builds the site
+The live site is https://www.nakulvyas.in/, served by GitHub Pages from this repo. Every push to `main` builds the site
 and publishes `dist/` (see `.github/workflows/publish.yml`). It takes about two minutes.
 
-Two settings must stay as they are, or the site stops:
+Three settings must stay as they are, or the site stops:
 - The repo stays public. On a free GitHub plan, making it private turns Pages off.
+- Settings > Pages > Custom domain stays `www.nakulvyas.in`. Browsers remember that `nakulvyas.in` forwards to it, so
+  swapping the two sends returning visitors into a loop.
 - Settings > Pages > Source stays on "GitHub Actions". "Deploy from a branch" serves the unbuilt source, which shows broken.
 
 Panchbhasha used to be the home page of this domain. It now lives at `/panchbhasha/`, from `public/panchbhasha/`.
