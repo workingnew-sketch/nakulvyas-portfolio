@@ -1,6 +1,7 @@
 import { CONTACT, GOALS, PROJECTS, SERVICES, TOOLS } from './content.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const SITE = 'https://www.nakulvyas.in/';
 const tel = CONTACT.phone.replace(/\s/g, '');
 
 export const SLOTS = {
@@ -11,6 +12,12 @@ export const SLOTS = {
       <p class="kind">${esc(p.kind)}</p>
       <p>${esc(p.line)}</p>
       <button class="btn" type="button" data-work="${i}">${p.video ? 'Play the reel' : 'See the project'}</button>
+      <div class="work-more">
+        <p>${esc(p.more)}</p>
+        <p>My role: ${esc(p.role)}</p>${p.source ? `
+        <p>${esc(p.source)}</p>` : ''}${p.link ? `
+        <a href="${p.link}">${esc(p.linkText)}</a>` : ''}
+      </div>
     </article>`).join(''),
   services: () => SERVICES.map((s, i) => `
     <li class="card" data-i="${i}" data-color="${s.color}">
@@ -36,10 +43,21 @@ export const SLOTS = {
     <a href="https://wa.me/${CONTACT.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>
     <a href="tel:${tel}">${esc(CONTACT.phone)}</a>
     <a href="mailto:${CONTACT.email}">${esc(CONTACT.email)}</a>`,
-  schema: () => `<script type="application/ld+json">${JSON.stringify({
-    '@context': 'https://schema.org', '@type': 'Person', name: 'Nakul Vyas', url: 'https://www.nakulvyas.in/',
-    jobTitle: 'Video editor, web developer, designer and digital marketer', email: CONTACT.email, telephone: tel,
-    address: { '@type': 'PostalAddress', addressLocality: 'Jalna', addressRegion: 'Maharashtra', addressCountry: 'IN' },
-    knowsAbout: SERVICES.map((s) => s.id),
-  })}</script>`,
+  // Several people are called Nakul Vyas, so this says which one the site belongs to.
+  schema: () => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebSite', '@id': `${SITE}#site`, url: SITE, name: 'Nakul Vyas', alternateName: 'nakulvyas.in', inLanguage: 'en', publisher: { '@id': `${SITE}#nakul` } },
+    { '@type': 'ProfilePage', '@id': `${SITE}#page`, url: SITE, inLanguage: 'en', isPartOf: { '@id': `${SITE}#site` }, mainEntity: { '@id': `${SITE}#nakul` } },
+    {
+      '@type': 'Person', '@id': `${SITE}#nakul`, name: 'Nakul Vyas', url: SITE, image: `${SITE}nakul.webp`,
+      jobTitle: 'Video editor, web developer, designer and digital marketer', email: CONTACT.email, telephone: tel,
+      description: 'Nakul Vyas is a video editor, web developer, designer and digital marketer from Jalna, Maharashtra, India.',
+      disambiguatingDescription: 'Video editor and web developer in Jalna, Maharashtra, India',
+      address: { '@type': 'PostalAddress', addressLocality: 'Jalna', addressRegion: 'Maharashtra', addressCountry: 'IN' },
+      knowsAbout: SERVICES.map((s) => s.id),
+      makesOffer: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.id, description: `${s.items.join('. ')}.` } })),
+    },
+    // The reels are edits of other people's podcasts, so Nakul is their editor, not their creator.
+    ...PROJECTS.map((p) => ({ '@type': 'CreativeWork', name: p.title, genre: p.kind, description: `${p.line} ${p.more}`, image: `${SITE}work/${p.id}.webp`,
+      [p.video ? 'editor' : 'creator']: { '@id': `${SITE}#nakul` }, ...(p.link && { url: new URL(p.link, SITE).href }) })),
+  ] })}</script>`,
 };

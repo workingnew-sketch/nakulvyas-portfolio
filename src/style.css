@@ -105,6 +105,8 @@ h1 { font-size: clamp(56px, 9.6vw, 168px); line-height: .92; letter-spacing: -.0
 .sheet p + p { margin-top: 14px; }
 #about .pin, #tools .pin { display: flex; align-items: center; }
 #about .sheet { font-size: clamp(18px, 1.35vw, 21px); }
+/* The project window shows these details. They are in the page too, for search engines and for visitors without JavaScript. */
+.js .work-more { display: none; }
 .flat-only, .journey .work-still { display: none; }
 .journey .room .sheet, .journey .deck-head, .journey .room-title { transition: opacity 420ms ease, transform 620ms var(--out-ease); }
 .journey .room:not(.in) .sheet, .journey .room:not(.in) .deck-head, .journey .room:not(.in) .room-title { opacity: 0; transform: translateY(36px); }
