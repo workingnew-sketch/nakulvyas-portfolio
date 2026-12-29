@@ -5,10 +5,6 @@ export const CONTACT = {
   email: 'gotnakulvyas44@gmail.com',
 };
 
-// The main address. `UPDATED` is the date shown on the pages and in the sitemap: change it when the text changes.
-export const SITE = 'https://www.nakulvyas.in/';
-export const UPDATED = '2026-12-29';
-
 export const PROJECTS = [
   { id: 'orbit', title: 'Orbit Audit', kind: 'Web app and Windows software', wide: true,
     line: 'Checks a website for SEO, AEO and GEO, then tells you what to fix first.',
@@ -41,14 +37,14 @@ export const PROJECTS = [
 ];
 
 export const SERVICES = [
-  { id: 'Reels and video editing', slug: 'video-editing', pose: 'measure', color: 'lantern', line: 'Keep what matters, cut the rest.', items: ['Reels, Shorts, YouTube', 'Clips from podcasts', 'Captions, motion graphics'] },
-  { id: 'Website design', slug: 'website-design', pose: 'lookout', color: 'orange', line: 'A site people spot from far away.', items: ['Portfolio, business sites', '3D and scroll animation', 'Landing pages, cards'] },
-  { id: 'Meta Ads', slug: 'meta-ads', pose: 'shout', color: 'vermilion', line: 'Be heard by the right people.', items: ['Facebook and Instagram campaigns', 'Ad creatives and copy', 'Testing and reports'] },
-  { id: 'Graphic design', slug: 'graphic-design', pose: 'tiny', color: 'paper', line: 'I notice mistakes this small.', items: ['Logo and brand look', 'Thumbnails and reel covers', 'Social media posts'] },
-  { id: 'AI images and video', slug: 'ai-images-video', pose: 'surprise', color: 'lantern', line: 'Wait, that one is not real?', items: ['AI product and character images', 'AI video shots', 'From prompt to final edit'] },
-  { id: 'SEO, AEO and GEO', slug: 'seo-aeo-geo', pose: 'steeple', color: 'orange', line: 'Get found on Google and ChatGPT.', items: ['Website audit', 'A list of what to fix first', 'Content and page fixes'] },
-  { id: 'Social media content', slug: 'social-media-content', pose: 'three', color: 'vermilion', line: 'Hook, story, call to action.', items: ['Content ideas and scripts', 'Posting plan', 'Edits that follow the trends'] },
-  { id: 'Tools and web apps', slug: 'web-apps', pose: 'cuff', color: 'paper', line: 'Daily work, done by a button.', items: ['Small business tools', 'Web apps with AI', 'Forms and automation'] },
+  { id: 'Reels and video editing', pose: 'measure', color: 'lantern', line: 'Keep what matters, cut the rest.', items: ['Reels, Shorts, YouTube', 'Clips from podcasts', 'Captions, motion graphics'] },
+  { id: 'Website design', pose: 'lookout', color: 'orange', line: 'A site people spot from far away.', items: ['Portfolio, business sites', '3D and scroll animation', 'Landing pages, cards'] },
+  { id: 'Meta Ads', pose: 'shout', color: 'vermilion', line: 'Be heard by the right people.', items: ['Facebook and Instagram campaigns', 'Ad creatives and copy', 'Testing and reports'] },
+  { id: 'Graphic design', pose: 'tiny', color: 'paper', line: 'I notice mistakes this small.', items: ['Logo and brand look', 'Thumbnails and reel covers', 'Social media posts'] },
+  { id: 'AI images and video', pose: 'surprise', color: 'lantern', line: 'Wait, that one is not real?', items: ['AI product and character images', 'AI video shots', 'From prompt to final edit'] },
+  { id: 'SEO, AEO and GEO', pose: 'steeple', color: 'orange', line: 'Get found on Google and ChatGPT.', items: ['Website audit', 'A list of what to fix first', 'Content and page fixes'] },
+  { id: 'Social media content', pose: 'three', color: 'vermilion', line: 'Hook, story, call to action.', items: ['Content ideas and scripts', 'Posting plan', 'Edits that follow the trends'] },
+  { id: 'Tools and web apps', pose: 'cuff', color: 'paper', line: 'Daily work, done by a button.', items: ['Small business tools', 'Web apps with AI', 'Forms and automation'] },
 ];
 
 export const TOOLS = ['Premiere Pro', 'After Effects', 'Figma', 'Google Stitch', 'Canva', 'Meta Ads', 'ChatGPT', 'Gemini', 'Claude'];
