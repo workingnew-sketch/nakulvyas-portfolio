@@ -30,8 +30,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - run: node tests/seo.mjs
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
       - id: deploy
         uses: actions/deploy-pages@v5
+      # Tells Bing and other IndexNow search engines that the pages changed. The site is already live if this fails.
+      - name: Send the page addresses to IndexNow
+        continue-on-error: true
+        run: |
+          jq -Rn --arg key 746a4a3e0cbba6808ec28a1d61e74c77 '{host: "www.nakulvyas.in", key: $key, urlList: [inputs | capture("<loc>(?<u>[^<]+)").u]}' < dist/sitemap.xml > urls.json
+          curl -sS --fail-with-body -H 'Content-Type: application/json' --data @urls.json https://api.indexnow.org/indexnow

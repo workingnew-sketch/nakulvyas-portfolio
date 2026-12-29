@@ -1,2 +1,5 @@
+# Every search engine and AI assistant may read this site.
 User-agent: *
 Allow: /
+
+Sitemap: https://www.nakulvyas.in/sitemap.xml

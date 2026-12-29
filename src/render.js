@@ -1,7 +1,17 @@
-import { CONTACT, GOALS, PROJECTS, SERVICES, TOOLS } from './content.js';
+import { CONTACT, GOALS, PROJECTS, SERVICES, SITE, TOOLS, UPDATED } from './content.js';
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const tel = CONTACT.phone.replace(/\s/g, '');
+export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export const tel = CONTACT.phone.replace(/\s/g, '');
+
+// Several people are called Nakul Vyas, so the description says which one this is.
+export const person = () => ({
+  '@type': 'Person', '@id': `${SITE}#nakul`, name: 'Nakul Vyas', url: SITE, image: `${SITE}nakul.webp`,
+  jobTitle: 'Video editor, web developer, designer and digital marketer', email: CONTACT.email, telephone: tel,
+  description: 'Nakul Vyas is a video editor, web developer, designer and digital marketer from Jalna, Maharashtra, India.',
+  disambiguatingDescription: 'Video editor and web developer in Jalna, Maharashtra, India',
+  address: { '@type': 'PostalAddress', addressLocality: 'Jalna', addressRegion: 'Maharashtra', addressCountry: 'IN' },
+  knowsAbout: SERVICES.map((s) => s.id),
+});
 
 export const SLOTS = {
   projects: () => PROJECTS.map((p, i) => `
@@ -24,7 +34,7 @@ export const SLOTS = {
           <p>${esc(s.line)}</p>
           <ul>${s.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
           <button class="btn" type="button" data-service="${esc(s.id)}">I want this</button>
-          <button class="link" type="button" data-unflip>Turn back</button>
+          <div class="back-links"><a class="link" href="./services/${s.slug}/">Read more<span class="sr"> about ${esc(s.id)}</span></a><button class="link" type="button" data-unflip>Turn back</button></div>
         </div>
       </div>
     </li>`).join(''),
@@ -36,10 +46,9 @@ export const SLOTS = {
     <a href="https://wa.me/${CONTACT.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>
     <a href="tel:${tel}">${esc(CONTACT.phone)}</a>
     <a href="mailto:${CONTACT.email}">${esc(CONTACT.email)}</a>`,
-  schema: () => `<script type="application/ld+json">${JSON.stringify({
-    '@context': 'https://schema.org', '@type': 'Person', name: 'Nakul Vyas', url: 'https://www.nakulvyas.in/',
-    jobTitle: 'Video editor, web developer, designer and digital marketer', email: CONTACT.email, telephone: tel,
-    address: { '@type': 'PostalAddress', addressLocality: 'Jalna', addressRegion: 'Maharashtra', addressCountry: 'IN' },
-    knowsAbout: SERVICES.map((s) => s.id),
-  })}</script>`,
+  schema: () => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebSite', '@id': `${SITE}#site`, url: SITE, name: 'Nakul Vyas', alternateName: 'nakulvyas.in', inLanguage: 'en', publisher: { '@id': `${SITE}#nakul` } },
+    { '@type': 'WebPage', '@id': `${SITE}#page`, url: SITE, name: 'Nakul Vyas | Video editor and web developer in Jalna', inLanguage: 'en', dateModified: UPDATED, isPartOf: { '@id': `${SITE}#site` }, about: { '@id': `${SITE}#nakul` }, primaryImageOfPage: `${SITE}og.jpg` },
+    { ...person(), makesOffer: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', '@id': `${SITE}services/${s.slug}/#service`, name: s.id, url: `${SITE}services/${s.slug}/` } })) },
+  ] })}</script>`,
 };
