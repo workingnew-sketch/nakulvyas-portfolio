@@ -20,7 +20,7 @@ A 3D castle with five rooms: About, Work, Skills, Tools and Contact. Built with 
 - `src/style.css`: page colours and type (`:root` is the dark theme, `[data-theme=light]` the light one).
 - `THEMES` in `src/castle.js`: castle, sky and room colours for both themes.
 - `src/castle.js`: castle and rooms. `src/journey.js`: camera path and room props.
-- `public/icon.png` and `public/favicon.ico`: the logo in browser tabs and Google results. Keep these names: Google wants a fixed address.
+- `public/icon.png` and `public/favicon.ico`: the face from the logo, for browser tabs and Google results. Keep these names: Google wants a fixed address.
 - `public/`: photo, pose cut-outs, project images and videos. A new project needs `public/work/<id>.webp`; reels also need `<id>.mp4` and `<id>-loop.mp4`.
 
 ## Publishing
