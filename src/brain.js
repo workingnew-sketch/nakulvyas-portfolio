@@ -4,7 +4,7 @@ import { FACTS, HELLO, JOKES, LOST, PROJECTS, TOPICS, TOUR, askNakul, examples, 
 const PHRASES = [
   [/\bhw\b/g, 'how'], [/\bwhats\b/g, 'what is'], [/\b(this|the) (web ?)?(site|page)\b/g, 'thissite'], [/\bvoice[ -]overs?\b/g, ' voiceover '], [/\bmobile (no|num|number)\b/g, ' phone number '],
   [/\b(how much|what)\b.*\b(cost|costs|charge|charges|price)\b|\bhow much (is|for|do|does|will|would)\b/g, ' price '], [/\bhow long\b(?!.*\b(been|experience)\b)/g, ' duration '], [/\bhow old\b/g, ' age '],
-  [/\bafter effects?\b/g, ' aftereffects '], [/\bpremiere( pro)?\b/g, ' premiere '], [/\bcaption lelo\b/g, ' captionlelo '], [/\bpanch bhasha\b/g, ' panchbhasha '], [/\bchat gpt\b/g, ' chatgpt '],
+  [/\bafter effects?\b/g, ' aftereffects '], [/\bpremiere( pro)?\b/g, ' premiere '], [/\bcaption lelo\b/g, ' captionlelo '], [/\bchat gpt\b/g, ' chatgpt '],
   [/\bmenu cards?\b/g, 'flyer'], [/\bfull time\b/g, ' fulltime '], [/\bpart time\b/g, ' parttime '], [/\bthree ?js\b|\bthree\.js\b/g, ' threejs '], [/\bweb ?app(s)?\b/g, ' webapp '], [/\bmeta ads?\b/g, ' meta ads '],
   [/\b(what is|what are|what does|meaning of|explain|difference between|define|full form of)\b(?=.*\b(seo|aeo|geo|meta ads?|motion graphics?|kinetic typography|hook|call to action|cta|landing page|reframing|watermark|digital card)\b)(?!.*\b(price|cost|charge|service)s?\b)/g, ' define '], [/\bcta\b/g, ' call to action '],
 ];

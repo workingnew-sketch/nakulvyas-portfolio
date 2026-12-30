@@ -55,7 +55,7 @@ export function createJourney(canvas, { lite, theme }) {
     world.interiors.about.add(portrait);
   }
 
-  // Work: seven freestanding frames down both sides of the hall.
+  // Work: freestanding frames down both sides of the hall.
   const works = PROJECTS.map((p, i) => {
     const s = i % 2 ? 1 : -1, g = new THREE.Group(), [w, h] = p.wide ? [4.8, 3] : [2.36, 4.2];
     const poster = image(`./work/${p.id}.webp`);

@@ -49,7 +49,8 @@ async function run(label, viewport) {
     if (hit) { await page.mouse.click(...hit); await page.waitForFunction(() => !document.documentElement.classList.contains('flying'), { timeout: 9000 }); await wait(300); ok('clicking a castle door enters that room', (await at()) === 'skills', await at()); }
   }
 
-  await scrollTo(3.375);
+  const [reel, works] = await page.$$eval('.work', (w) => [w.findIndex((x) => x.textContent.includes('Play the reel')), w.length]);
+  await scrollTo(3 + reel / (works + 1));
   await page.click('.work.on .btn'); await wait(900);
   ok(`${label} reel dialog plays video`, await page.$eval('#work-dialog', (d) => d.open && !!d.querySelector('video')?.src));
   await shot('dialog');

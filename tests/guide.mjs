@@ -50,7 +50,7 @@ const ONE = {
   [S]: ['do you do seo', 'can you improve my google ranking', 'i want to rank on google', 'website audit'],
   [C]: ['can you write scripts', 'social media content', 'do you make a posting plan'],
   [T]: ['can you build an app', 'can you automate my work', 'i need a web app'],
-  'project:orbit': ['what is orbit audit', 'tell me about orbit', 'orbit audti', 'open orbit audit'], 'project:captionlelo': ['what is captionlelo', 'caption lelo', 'how many styles does captionlelo have'], 'project:panchbhasha': ['tell me about panchbhasha', 'the translation website', 'panchbasha'],
+  'project:orbit': ['what is orbit audit', 'tell me about orbit', 'orbit audti', 'open orbit audit'], 'project:captionlelo': ['what is captionlelo', 'caption lelo', 'how many styles does captionlelo have'],
   'project:startup': ['startup lessons', 'show me the startup reels'], 'project:prompts': ['perfect ai prompts'], 'project:corporate': ['never be humble'], 'project:hair': ['hair loss', 'the truth about hair loss'],
   'person:Raj Shamani': ['who is raj shamani', 'is raj shamani your client', 'have you worked with raj shamani'],
   'tool:Figma': ['do you use figma'], 'tool:After Effects': ['do you know after effects'], 'tool:Premiere Pro': ['do you use premiere pro'], 'tool:Claude': ['what do you use claude for'], 'tool:ChatGPT': ['do you use chatgpt'],

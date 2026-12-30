@@ -35,15 +35,15 @@ const ALSO = {
   'Graphic design': ['design a flyer', 'can you make a menu card design'],
   'SEO, AEO and GEO': ['website audit', 'audit my website', 'why is my site not on google'], 'Tools and web apps': ['can you automate my work', 'build me an app'],
   'Website design': ['can you make a portfolio website', 'redesign my website', 'online store', '3d animation website'], 'Social media content': ['can you write scripts', 'posting plan', 'manage my social media'],
-  'AI images and video': ['ai video', 'can you make ai videos'], 'Meta Ads': ['can you run ads for me', 'boost my post'], panchbhasha: ['the translation website', 'translator'], captionlelo: ['the caption tool', 'caption app'], orbit: ['the audit software', 'seo audit tool'],
+  'AI images and video': ['ai video', 'can you make ai videos'], 'Meta Ads': ['can you run ads for me', 'boost my post'], captionlelo: ['the caption tool', 'caption app'], orbit: ['the audit software', 'seo audit tool'],
 };
 // The first word is the one that names the project.
 const PROJECT_WORDS = {
-  orbit: 'orbit', captionlelo: 'captionlelo', panchbhasha: 'panchbhasha translation translate translator marwadi sanskrit marathi',
+  orbit: 'orbit', captionlelo: 'captionlelo',
   startup: 'startup', prompts: 'prompt', corporate: 'humble corporate', hair: 'hair',
 };
 const EXAMPLES = {
-  'Reels and video editing': ['startup', 'prompts'], 'Website design': ['orbit', 'panchbhasha'], 'Graphic design': ['startup', 'corporate'],
+  'Reels and video editing': ['startup', 'prompts'], 'Website design': ['orbit'], 'Graphic design': ['startup', 'corporate'],
   'SEO, AEO and GEO': ['orbit'], 'Social media content': ['startup', 'corporate'], 'Tools and web apps': ['captionlelo', 'orbit'],
 };
 const TOOL_USE = {

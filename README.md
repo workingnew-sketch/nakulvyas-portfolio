@@ -33,5 +33,3 @@ Three settings must stay as they are, or the site stops:
 - Settings > Pages > Custom domain stays `www.nakulvyas.in`. Browsers remember that `nakulvyas.in` forwards to it, so
   swapping the two sends returning visitors into a loop.
 - Settings > Pages > Source stays on "GitHub Actions". "Deploy from a branch" serves the unbuilt source, which shows broken.
-
-Panchbhasha used to be the home page of this domain. It now lives at `/panchbhasha/`, from `public/panchbhasha/`.
