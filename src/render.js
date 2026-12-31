@@ -46,9 +46,10 @@ export const SLOTS = {
   // Several people are called Nakul Vyas, so this says which one the site belongs to.
   schema: () => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebSite', '@id': `${SITE}#site`, url: SITE, name: 'Nakul Vyas', alternateName: 'nakulvyas.in', inLanguage: 'en', publisher: { '@id': `${SITE}#nakul` } },
-    { '@type': 'ProfilePage', '@id': `${SITE}#page`, url: SITE, inLanguage: 'en', isPartOf: { '@id': `${SITE}#site` }, mainEntity: { '@id': `${SITE}#nakul` } },
+    { '@type': 'ProfilePage', '@id': `${SITE}#page`, url: SITE, inLanguage: 'en', isPartOf: { '@id': `${SITE}#site` }, mainEntity: { '@id': `${SITE}#nakul` }, primaryImageOfPage: { '@id': `${SITE}#photo` } },
+    { '@type': 'ImageObject', '@id': `${SITE}#photo`, url: `${SITE}nakul.webp`, contentUrl: `${SITE}nakul.webp`, width: 900, height: 1200, caption: 'Nakul Vyas' },
     {
-      '@type': 'Person', '@id': `${SITE}#nakul`, name: 'Nakul Vyas', url: SITE, image: `${SITE}nakul.webp`,
+      '@type': 'Person', '@id': `${SITE}#nakul`, name: 'Nakul Vyas', url: SITE, image: { '@id': `${SITE}#photo` },
       jobTitle: 'Video editor, web developer, designer and digital marketer', email: CONTACT.email, telephone: tel,
       description: 'Nakul Vyas is a video editor, web developer, designer and digital marketer from Jalna, Maharashtra, India.',
       disambiguatingDescription: 'Video editor and web developer in Jalna, Maharashtra, India',

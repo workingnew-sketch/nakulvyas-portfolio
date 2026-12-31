@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
 
+# Google should show the photo of Nakul next to the search result, not one of the drawn poses.
+User-agent: Googlebot
+Disallow: /poses/
+
 Sitemap: https://www.nakulvyas.in/sitemap.xml
