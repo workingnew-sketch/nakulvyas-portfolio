@@ -124,7 +124,28 @@ function eaveGeometry(w, d, lift, drop) {
   return g;
 }
 
+// Soft light around windows and lanterns for phones, where the full-screen glow costs too much.
+// One flat card per light, always turned to the camera. Each light is [x, y, z, size, pull towards the camera].
+const haloMat = new THREE.ShaderMaterial({
+  uniforms: { strength: { value: 0 }, fog: { value: new THREE.Vector2(62, 178) } },
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  vertexShader: `attribute vec3 at; attribute vec2 halo; uniform vec2 fog; varying vec2 p; varying float fade;
+    void main() { p = position.xy * 2.0; vec4 v = modelViewMatrix * vec4(at, 1.0); fade = 1.0 - smoothstep(fog.x, fog.y, -v.z); fade *= smoothstep(3.0, 16.0, -v.z);
+      v.xy += position.xy * halo.x; v.z += halo.y; gl_Position = projectionMatrix * v; }`,
+  fragmentShader: `uniform float strength; varying vec2 p; varying float fade;
+    void main() { float d = max(0.0, 1.0 - length(p)); gl_FragColor = vec4(vec3(1.0, 0.66, 0.26) * d * d * strength * fade, 1.0); }`,
+});
+function halos(list) {
+  const g = new THREE.InstancedBufferGeometry(), card = new THREE.PlaneGeometry(1, 1);
+  g.index = card.index; g.setAttribute('position', card.attributes.position); g.instanceCount = list.length;
+  g.setAttribute('at', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap((l) => l.slice(0, 3))), 3));
+  g.setAttribute('halo', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap((l) => l.slice(3))), 2));
+  const m = new THREE.Mesh(g, haloMat); m.frustumCulled = false; m.renderOrder = 5; m.visible = false;
+  return m;
+}
+
 export function buildCastle(scene, { lite }) {
+  const lights = [], farLights = [[0, 16, -18, 120, 0]]; // the first one is the haze behind the castle
   const ramp = new THREE.DataTexture(new Uint8Array([90, 160, 235, 255]), 4, 1, THREE.RedFormat);
   ramp.needsUpdate = true;
   const toon = (color, extra = {}) => new THREE.MeshToonMaterial({ color, gradientMap: ramp, ...extra });
@@ -162,7 +183,10 @@ export function buildCastle(scene, { lite }) {
       put(mats.wood, box(t.w + 0.7, 0.5, 0.35, 0, t.y + y, -t.d / 2 - 0.05));
       for (const s of [-1, 1]) put(mats.wood, box(0.35, 0.5, t.d + 0.7, s * (t.w / 2 + 0.05), t.y + y, 0));
     }
-    const window = (x, z, rot, wide) => put(mats.glow, new THREE.PlaneGeometry(wide, t.h * 0.5).rotateY(rot).translate(x, t.y + t.h * 0.42, z));
+    const window = (x, z, rot, wide) => {
+      put(mats.glow, new THREE.PlaneGeometry(wide, t.h * 0.5).rotateY(rot).translate(x, t.y + t.h * 0.42, z));
+      lights.push([x, t.y + t.h * 0.42, z, 8, 1.2]);
+    };
     const step = 3.2;
     for (let x = -t.w / 2 + 1.6; x < t.w / 2 - 0.8; x += step) {
       const hit = doors.some((r) => Math.abs(x - r.x) < r.dw / 2 + 1.5);
@@ -200,6 +224,7 @@ export function buildCastle(scene, { lite }) {
     put(mats.eave, eaveGeometry(wo, dO, lift, 0.42).translate(0, top - 0.8, 0));
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       put(mats.lantern, new THREE.CylinderGeometry(0.42, 0.42, 1.1, 10).translate(sx * (wo / 2 - 0.7), top + lift - 2.5, sz * (dO / 2 - 0.7)));
+      lights.push([sx * (wo / 2 - 0.7), top + lift - 2.5, sz * (dO / 2 - 0.7), 6, 1]);
     }
     if (!next) {
       put(mats.gold, box(7.4, 0.7, 0.9, 0, top + 5.9, 0));
@@ -209,7 +234,8 @@ export function buildCastle(scene, { lite }) {
   put(mats.stone, box(43.5, 0.8, 31.5, 0, -0.55, 0));
 
   // Lanterns beside every door
-  rooms.forEach((r) => { for (const s of [-1, 1]) {
+  rooms.forEach((r) => { lights.push([r.x, r.y + r.dh / 2, r.z, 17, 1.5], [r.x - r.dw / 4, r.y + r.dh / 2, r.z, 9, 1.5], [r.x + r.dw / 4, r.y + r.dh / 2, r.z, 9, 1.5]); for (const s of [-1, 1]) {
+    lights.push([r.x + s * (r.dw / 2 + 0.75), r.y + r.dh - 0.6, r.z + 0.75, 5, 1]);
     put(mats.lantern, new THREE.CylinderGeometry(0.4, 0.4, 1.15, 12).translate(r.x + s * (r.dw / 2 + 0.75), r.y + r.dh - 0.6, r.z + 0.75));
     put(mats.wood, new THREE.CylinderGeometry(0.3, 0.3, 0.16, 12).translate(r.x + s * (r.dw / 2 + 0.75), r.y + r.dh + 0.05, r.z + 0.75));
   } });
@@ -222,6 +248,7 @@ export function buildCastle(scene, { lite }) {
     m.receiveShadow = m.castShadow;
     shell.add(m);
   });
+  shell.add(halos(lights));
   castle.add(shell);
 
   // The same castle hanging upside down below: up and down stop meaning anything here.
@@ -319,8 +346,10 @@ export function buildCastle(scene, { lite }) {
     dummy.updateMatrix();
     layers.forEach((l) => l.setMatrixAt(i, dummy.matrix));
     layers[0].setColorAt(i, tint.setScalar(0.3 + rnd() * 0.6));
+    if (i % 2) farLights.push([...dummy.position.toArray(), 17 * s, 6 * s]);
   }
   layers.forEach((l) => { l.frustumCulled = false; world.add(l); });
+  world.add(halos(farLights));
 
   const stairs = new THREE.InstancedMesh(mergeGeometries(Array.from({ length: 16 }, (_, k) => box(3.4, 0.35, 1.1, 0, k * 0.55, -k * 1))), mats.wood, 40);
   for (let i = 0; i < 40; i++) {
@@ -378,6 +407,11 @@ export function buildCastle(scene, { lite }) {
   return {
     setTheme, castle, doors, interiors, clickable, roomLight, mats,
     highlight: null,
+    setHalos(k) {
+      if (haloMat.uniforms.strength.value === k) return;
+      haloMat.uniforms.strength.value = k;
+      scene.traverse((o) => { if (o.material === haloMat) o.visible = k > 0.01; });
+    },
     update(time, dt, camera, turn, still) {
       for (const [id, d] of Object.entries(doors)) {
         const { r } = d;

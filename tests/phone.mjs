@@ -23,6 +23,10 @@ async function upright() {
   const p = await open(390, 844), cdp = await p.createCDPSession();
   const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y ? [{ x: 190, y }] : [] });
   const swipe = async () => { await touch('touchStart', 720); for (let y = 700; y >= 120; y -= 20) { await touch('touchMove', y); await wait(8); } await touch('touchEnd'); await wait(60); };
+  const glow = () => p.evaluate(() => window.__site.journey.info.glow);
+  await p.evaluate(() => window.__site.journey.setTheme('dark')); await wait(900); ok('the castle is lit in the dark theme', (await glow()) > 0.2, await glow());
+  await p.evaluate(() => window.__site.journey.setTheme('light')); await wait(1500); ok('and not in the light theme', (await glow()) < 0.01, await glow());
+  await p.evaluate(() => window.__site.journey.setTheme('dark'));
   await scrollTo(p, 5.3, 1600); ok('the nearest card stops in the middle', (await offCentre(p)) < 6, await offCentre(p));
   const y0 = await p.evaluate(() => scrollY); await swipe(); const y1 = await p.evaluate(() => scrollY);
   ok('a swipe moves the page', y1 - y0 > 450, y1 - y0); await wait(280); await swipe(); const y2 = await p.evaluate(() => scrollY);

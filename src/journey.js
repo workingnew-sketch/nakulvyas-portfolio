@@ -12,7 +12,8 @@ const smooth = (t) => t * t * (3 - 2 * t);
 export const ORDER = ['top', 'about', 'hub-1', 'work', 'hub-2', 'skills', 'hub-3', 'tools', 'hub-4', 'contact', 'end'];
 
 export function createJourney(canvas, { lite, theme }) {
-  let glow = THEMES[theme].bloom;
+  let glow = THEMES[theme].bloom, shine = glow;
+  const HALO = 1.5; // how strong the phone halos are next to the desktop glow
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: lite, powerPreference: 'high-performance' });
   let dpr = Math.min(devicePixelRatio, lite ? 1.5 : 1.75);
   renderer.shadowMap.enabled = !lite;
@@ -241,7 +242,9 @@ export function createJourney(canvas, { lite, theme }) {
     setVideo(!flight && t >= 2.9 && t < 4 ? Math.round((t - 3) * (works.length + 1)) : -1);
     world.update(time, dt, camera, Math.floor(t / 2), still);
 
-    if (composer) { bloom.strength += ((inside ? 0 : glow) - bloom.strength) * Math.min(1, dt * 6); bloom.enabled = bloom.strength > 0.01; composer.render(dt); } else renderer.render(scene, camera);
+    shine += ((inside ? 0 : glow) - shine) * (still ? 1 : Math.min(1, dt * 6));
+    world.setHalos(composer ? 0 : shine * HALO);
+    if (composer) { bloom.strength = shine; bloom.enabled = shine > 0.01; composer.render(dt); } else renderer.render(scene, camera);
 
     // Step quality down on slow machines instead of stuttering.
     if (!still && ++frames > 40 && dt < 0.2) {
@@ -266,7 +269,7 @@ export function createJourney(canvas, { lite, theme }) {
     setTheme(name) { glow = THEMES[name].bloom; world.setTheme(name); },
     draw, resize, fly, pick, pointer,
     get flying() { return !!flight; },
-    get info() { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, dpr, bloom: !!composer }; },
+    get info() { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, dpr, bloom: !!composer, glow: +shine.toFixed(2) }; },
     highlight(id) { world.highlight = id; },
     setTools(list) { boards.forEach((b) => { b.goal = list.includes(b.t) ? 1 : 0; }); },
     freezeShadows() { renderer.shadowMap.autoUpdate = false; },
