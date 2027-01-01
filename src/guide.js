@@ -3,7 +3,7 @@
 import { createBrain } from './brain.js';
 import { IDLE } from './answers.js';
 import { createLips } from './lips.js';
-import { latin } from './hinglish.js';
+import { HELLO_SAY, latin } from './hinglish.js';
 import { clipsFor, pieces } from './voice.js';
 
 const $ = (s) => document.querySelector(s);
@@ -28,12 +28,15 @@ export function createGuide({ go, openWork, startForm, setTheme, figure, still }
 
   // Nakul's own recorded voice comes first. The browser's voice is for a line that has no recording, or when one does not load.
   const player = new Audio(); player.preload = 'auto';
-  let clips; // name of each clip: when its words start, in hundredths of a second
-  const loadClips = () => (clips ??= fetch('./voice/clips.json').then((r) => (r.ok ? r.json() : {})).catch(() => { clips = null; return {}; }));
+  const SILENCE = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';
+  let clips, ready; // name of each clip: when its words start, in hundredths of a second
+  const loadClips = () => (clips ??= fetch('./voice/clips.json').then((r) => (r.ok ? r.json() : {})).then((c) => (ready = c)).catch(() => { clips = null; return {}; }));
   async function speak(answer) {
     hush();
     if (!voice.checked) return;
-    const mine = utter = {}, known = await loadClips();
+    // iPhones only allow sound that starts in the tap itself, so a player that still has to wait plays a moment of silence first.
+    if (!ready) { player.onended = player.onerror = null; player.src = SILENCE; player.play().catch(() => {}); }
+    const mine = utter = {}, known = ready || await loadClips();
     if (utter !== mine) return; // another answer came first
     const list = clipsFor(answer.say || '', known);
     if (!list) return speakBrowser(answer);
@@ -174,6 +177,7 @@ export function createGuide({ go, openWork, startForm, setTheme, figure, still }
   });
   box.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggle(false); });
   window.speechSynthesis?.getVoices();
-  btn.addEventListener('pointerenter', loadClips, { once: true });
-  return { arrived() { loadClips(); root.classList.add('has-figure'); place(); figure.pose(box.hidden ? 'welcome' : 'wave', 4); } };
+  // The list and the first hello are small, and are fetched before anyone asks, so that the guide answers the tap at once.
+  if (voice.checked) loadClips().then((c) => (clipsFor(HELLO_SAY, c) || []).slice(0, 1).forEach(({ id }) => fetch(`./voice/${id}.mp3`).catch(() => {})));
+  return { arrived() { root.classList.add('has-figure'); place(); figure.pose(box.hidden ? 'welcome' : 'wave', 4); } };
 }
