@@ -206,8 +206,7 @@ form.addEventListener('submit', (e) => {
 // Until the 3D figure has loaded, the button and the window show its picture.
 const figure = { energy: 0, pose() {}, view() {}, draw() {} };
 const guide = createGuide({ go, openWork, startForm, setTheme, figure, still });
-const who = new URLSearchParams(location.search).get('guide'); // only while the character is being chosen
-const loadFigure = () => (who ? import('./warriors.js') : import('./model.js')).then((m) => m.createFigure($('#figure'), still, figure, who)).then(guide.arrived, (e) => console.info('The guide stays flat:', e.message));
+const loadFigure = () => import('./model.js').then((m) => m.createFigure($('#figure'), still, figure)).then(guide.arrived, (e) => console.info('The guide stays flat:', e.message));
 
 // ---- Pointer: the camera leans a little, and castle doors are clickable ----
 const hubBox = $('#hub');
