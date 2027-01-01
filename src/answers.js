@@ -88,7 +88,7 @@ export const FACTS = [
     text: 'Nakul works from Jalna, Maharashtra, India.', actions: [GO.contact], chips: ['Can we work remotely?'] },
   { id: 'remote', aspect: true, words: 'remote remotely abroad international foreign country outside worldwide usa uk dubai mumbai pune', ask: ['can we work remotely', 'do you work with people outside india', 'do you work with international clients', 'can you come to my city'], pose: 'handshake',
     text: 'The site does not list any limits by city or country. Calls and meetings can be asked for in the form, so say where you are and Nakul can answer for your case.', actions: [{ label: 'Ask for a call', kind: 'Call' }] },
-  { id: 'why', aspect: true, words: 'choose trust better different special unique strength', ask: ['why choose nakul', 'why should i hire you', 'why should i choose you', 'why should i hire nakul', 'what makes nakul different', 'why nakul', 'is nakul good', 'how do i know you are good', 'is nakul better than an agency'], pose: 'who-me',
+  { id: 'why', aspect: true, words: 'choose trust better different special unique strength', ask: ['why choose nakul', 'why should i hire you', 'why should i choose you', 'why should i hire nakul', 'what makes nakul different', 'why nakul', 'is nakul good', 'how do i know you are good', 'is nakul better than an agency'], pose: 'flex',
     text: 'Three reasons from this site. One person handles video, web, design and ads. New trends and tools get learned quickly and used. And you can check the finished work here before you decide.', actions: [GO.work, GO.contact] },
   { id: 'personal', aspect: true, words: 'age old married girlfriend wife boyfriend family salary earn income rich religion caste birthday height hobby education degree college school study student qualification', ask: ['how old is nakul', 'is nakul married', 'what is his salary', 'where did nakul study', 'what is his education', 'when is his birthday', 'is nakul a student', 'how did you learn all this'], pose: 'embarrassed',
     text: `${NOT_HERE} I stick to the work.`, actions: [GO.about], ask_nakul: true },
@@ -159,7 +159,7 @@ export const FACTS = [
   // ---- This website and the guide ----
   { id: 'website', aspect: true, words: 'castle threejs thissite', ask: ['how was this website made', 'who made this website', 'what is this castle', 'is this 3d', 'why a castle', 'how did you build this site', 'which technology is this website'], pose: 'surprise',
     text: 'You are inside a real-time 3D castle, drawn in code with Three.js. It is not a video. Five rooms, one for each part of the portfolio. The mood comes from the Infinity Castle in Demon Slayer.', actions: [{ label: 'Give me a tour', ask: 'Give me a tour' }], chips: ['I want a website like this'] },
-  { id: 'rooms', aspect: true, words: 'room navigate navigation menu scroll', ask: ['how do i move around', 'how do i use this site', 'what are the rooms', 'where do i go', 'what is in each room', 'i am lost'], pose: 'lookout',
+  { id: 'rooms', aspect: true, words: 'room navigate navigation menu scroll', ask: ['how do i move around', 'how do i use this site', 'what are the rooms', 'where do i go', 'what is in each room', 'i am lost'], pose: 'welcome',
     text: 'Scroll to walk, or click a castle door. The menu jumps straight to a room: About, Work, Skills, Tools or Contact. I can take you too.', actions: [GO.work, { label: 'Give me a tour', ask: 'Give me a tour' }] },
   { id: 'aimade', aspect: true, words: '', ask: ['is this ai generated', 'did ai make this website', 'is this website made with ai'], pose: 'embarrassed',
     text: 'The site does not go into that. Claude is on the tools list for building websites, and Gemini for concepts and AI shots. Nakul can tell you more.', actions: [GO.tools], ask_nakul: true },
@@ -198,18 +198,18 @@ export const FACTS = [
   ].map(([id, name, text]) => ({ id: `define:${id}`, define: true, name: [id === 'metaads' ? 'meta' : name.split(' ').at(-1).toLowerCase()], words: name.replace(/^an? /, ''), ask: [`define ${name}`, `define ${name.replace(/^a /, '')}`], pose: 'steeple', text, actions: [], chips: ['What services are there?'] })),
 
   // ---- Small talk ----
-  { id: 'greet', words: 'hello hi hey namaste greeting', ask: ['hello', 'hi there', 'good morning', 'good evening', 'good afternoon', 'namaste'], pose: 'handshake', text: ['Hello! Do you want to see the work, or ask something?', 'Hi! Welcome to the castle. What are you looking for?', 'Hello there. Ask me anything about Nakul\'s work.'], actions: [GO.work], chips: ['Give me a tour', 'What services are there?'] },
+  { id: 'greet', words: 'hello hi hey namaste greeting', ask: ['hello', 'hi there', 'good morning', 'good evening', 'good afternoon', 'namaste'], pose: 'wave', text: ['Hello! Do you want to see the work, or ask something?', 'Hi! Welcome to the castle. What are you looking for?', 'Hello there. Ask me anything about Nakul\'s work.'], actions: [GO.work], chips: ['Give me a tour', 'What services are there?'] },
   { id: 'howareyou', aspect: true, words: '', ask: ['how are you', 'how are you doing', 'what is up', 'how is it going'], pose: 'laugh', text: ['Good. The lanterns are lit and nobody has fallen off the roof. What can I show you?', 'Very well. I live in a castle. What can I show you?'], actions: [], chips: ['Show me the work', 'Tell me a joke'] },
   { id: 'thanks', words: 'thank thanks', ask: ['thank you', 'thanks a lot', 'thank you so much'], pose: 'thanks', text: ['You are welcome.', 'Any time. The door is open.'], actions: [], chips: ['How do we start?', 'Tell me a joke'] },
-  { id: 'praise', words: 'nice great awesome amazing cool wow beautiful good love fabulous excellent superb', ask: ['this is amazing', 'nice website', 'i love this site', 'great work', 'you are cool'], pose: 'thanks', text: ['Thank you. Nakul will like hearing that, so do tell.', 'Glad you like it. There is more in the next room.'], actions: [{ label: 'Tell Nakul', href: wa('Hello Nakul, I just saw your website and liked it!') }, GO.work] },
+  { id: 'praise', words: 'nice great awesome amazing cool wow beautiful good love fabulous excellent superb', ask: ['this is amazing', 'nice website', 'i love this site', 'great work', 'you are cool'], pose: 'applause', text: ['Thank you. Nakul will like hearing that, so do tell.', 'Glad you like it. There is more in the next room.'], actions: [{ label: 'Tell Nakul', href: wa('Hello Nakul, I just saw your website and liked it!') }, GO.work] },
   { id: 'insult', words: 'bad ugly boring stupid useless hate worst idiot dumb', ask: ['you are not helpful', 'this is bad', 'you are useless', 'i hate this', 'this site is boring'], pose: 'facepalm', text: 'Fair enough. Tell Nakul what is wrong, and it can be fixed. Or give me one more try.', actions: [{ label: 'Send feedback', href: wa('Hello Nakul, here is some feedback on your website: ') }], chips: ['What can I ask you?'] },
-  { id: 'bye', words: 'bye goodbye', ask: ['bye', 'goodbye', 'see you later', 'good night', 'i am leaving'], pose: 'thanks', text: 'Goodbye! The contact details are at the top of the castle if you need them.', actions: [GO.contact] },
-  { id: 'yes', words: '', ask: ['yes', 'ok', 'okay', 'sure', 'yeah', 'no', 'nothing', 'hmm'], pose: 'call-me', text: 'All right. Pick one, or type your question.', actions: [], chips: ['Give me a tour', 'What services are there?', 'How do we start?'] },
+  { id: 'bye', words: 'bye goodbye', ask: ['bye', 'goodbye', 'see you later', 'good night', 'i am leaving'], pose: 'bow', text: 'Goodbye! The contact details are at the top of the castle if you need them.', actions: [GO.contact] },
+  { id: 'yes', words: '', ask: ['yes', 'ok', 'okay', 'sure', 'yeah', 'no', 'nothing', 'hmm'], pose: 'ok', text: 'All right. Pick one, or type your question.', actions: [], chips: ['Give me a tour', 'What services are there?', 'How do we start?'] },
   { id: 'offtopic', aspect: true, strong: 3, words: 'weather cricket football news president minister politics stock bitcoin crypto recipe movie capital homework essay poem math horoscope covid headline election', ask: ['what is the weather', 'who won the match', 'what time is it', 'write me an essay', 'what is the capital of france', 'sing a song'], pose: 'embarrassed',
     text: 'That is outside my castle walls. I only know this portfolio, and a few jokes.', actions: [], chips: ['Tell me a joke', 'What can I ask you?'] },
 ];
 
-export const LOST = { pose: 'embarrassed', text: 'I do not have an answer to that on this site. You can send the question to Nakul, or try one of these.', ask_nakul: true, chips: ['What services are there?', 'How much does it cost?', 'What can I ask you?'] };
+export const LOST = { pose: 'shrug', text: 'I do not have an answer to that on this site. You can send the question to Nakul, or try one of these.', ask_nakul: true, chips: ['What services are there?', 'How much does it cost?', 'What can I ask you?'] };
 
 // `about` lets a visitor ask for a joke on a subject.
 export const JOKES = [
@@ -237,6 +237,6 @@ export const TOUR = [
   { go: 'contact', pose: 'call-me', text: 'Last room: Contact. Fill in the form and WhatsApp opens with your message ready.' },
 ];
 
-export const HELLO = { pose: 'call-me', text: 'I am Nakul\'s guide. Ask me anything about the work, or let me show you around.', actions: [{ label: 'Give me a tour', ask: 'Give me a tour' }], chips: ['Who is Nakul?', 'What services are there?', 'How much does it cost?', 'Tell me a joke'] };
+export const HELLO = { pose: 'wave', text: 'I am Nakul\'s guide. Ask me anything about the work, or let me show you around.', actions: [{ label: 'Give me a tour', ask: 'Give me a tour' }], chips: ['Who is Nakul?', 'What services are there?', 'How much does it cost?', 'Tell me a joke'] };
 export const IDLE = { pose: 'sleep', text: 'Still there? I am right here if you need me.' };
 export { list, PROJECTS, examples, open, askNakul };

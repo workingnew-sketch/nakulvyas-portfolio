@@ -168,7 +168,7 @@
 
   <div id="guide">
     <div id="guide-box" role="dialog" aria-label="Nakul's guide" data-lenis-prevent hidden>
-      <img id="guide-pose" src="./poses/call-me.webp" alt="" width="750" height="1000" loading="lazy">
+      <div id="guide-stage"><img id="guide-pose" src="./guide.webp" alt="" width="608" height="840" loading="lazy"></div>
       <div class="guide-card">
         <div class="guide-top"><label class="voice"><input type="checkbox" id="voice" checked> Voice</label><button type="button" id="guide-close">Close</button></div>
         <div id="guide-log" role="log" aria-label="Conversation" tabindex="0"></div>
@@ -177,7 +177,7 @@
         <p class="note" id="mic-note" hidden>Speech recognition is done by your browser.</p>
       </div>
     </div>
-    <button id="blob-btn" type="button" aria-expanded="false" aria-controls="guide-box"><canvas id="blob" width="208" height="208" aria-hidden="true"></canvas><span>Guide</span></button>
+    <button id="guide-btn" type="button" aria-expanded="false" aria-controls="guide-box"><canvas id="figure" aria-hidden="true"></canvas><span>Guide</span></button>
   </div>
 
   <dialog id="work-dialog" aria-labelledby="wd-title">

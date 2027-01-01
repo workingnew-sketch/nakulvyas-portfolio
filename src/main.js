@@ -2,7 +2,7 @@ import '@fontsource/dela-gothic-one/latin-400.css';
 import '@fontsource-variable/anek-latin/wdth.css';
 import Lenis from 'lenis';
 import { ORDER, createJourney } from './journey.js';
-import { createBlob, createGuide } from './guide.js';
+import { createGuide } from './guide.js';
 import { CONTACT, GOALS, PROJECTS } from './content.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -203,8 +203,11 @@ form.addEventListener('submit', (e) => {
 });
 
 // ---- Guide ----
-const blob = createBlob($('#blob'), still);
-createGuide({ go, openWork, startForm, setTheme, blob, still });
+// Until the 3D figure has loaded, the button and the window show its picture.
+const figure = { energy: 0, pose() {}, view() {}, draw() {} };
+const guide = createGuide({ go, openWork, startForm, setTheme, figure, still });
+const who = new URLSearchParams(location.search).get('guide'); // only while the character is being chosen
+const loadFigure = () => (who ? import('./warriors.js') : import('./model.js')).then((m) => m.createFigure($('#figure'), still, figure, who)).then(guide.arrived, (e) => console.info('The guide stays flat:', e.message));
 
 // ---- Pointer: the camera leans a little, and castle doors are clickable ----
 const hubBox = $('#hub');
@@ -253,7 +256,7 @@ function frame(now) {
   const t = progress();
   if (t !== lastT) { updatePage(t); lastT = t; }
   journey.draw(t, now / 1000, dt, false);
-  blob.draw(now / 1000);
+  figure.draw(now / 1000);
   requestAnimationFrame(frame);
 }
 
@@ -264,7 +267,6 @@ if (flat) {
   setWork(-2); works.forEach((w) => { w.inert = false; });
   sections.forEach((s) => s.classList.add('in'));
   journey?.draw(0.3, 1, 0.016, true);
-  blob.draw(1.7);
 } else {
   const hash = location.hash.slice(1), start = ORDER.includes(hash) && !hash.startsWith('hub') ? hash : null;
   if (start) { history.scrollRestoration = 'manual'; measure(); lenis.scrollTo(document.getElementById(start).offsetTop + 2, { immediate: true, force: true }); }
@@ -285,4 +287,5 @@ else {
   setTimeout(() => intro.remove(), 1200);
 }
 root.classList.add('ready');
+setTimeout(loadFigure, flat ? 0 : 900); // after the doors have opened
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) window.__site = { journey, go, progress, measure };

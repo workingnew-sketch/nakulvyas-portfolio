@@ -193,14 +193,20 @@ legend, .field label { display: block; padding: 0; margin-bottom: 6px; font-weig
 
 /* Guide */
 #guide { position: fixed; z-index: 25; right: calc(var(--edge) - 10px); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; }
-#blob-btn { position: relative; display: grid; justify-items: center; padding: 0; width: 92px; transition: transform 160ms var(--out-ease); } #blob-btn:active { transform: scale(.96); }
-#blob { width: 92px; height: 92px; }
-#blob-btn span { margin-top: -10px; padding: 3px 12px 0; background: var(--bg); color: var(--fg); border-radius: 4px; font-weight: 700; font-size: 16px; }
+#guide-btn { --d: 92px; position: relative; display: grid; justify-items: center; padding: 0; width: var(--d); transition: transform 160ms var(--out-ease); } #guide-btn:active { transform: scale(.96); }
+#guide-btn::before { content: ''; grid-area: 1 / 1; align-self: end; width: var(--d); height: var(--d); border-radius: 50%; background: #ffe9c9 url(/guide.webp) center -12px / auto 205px no-repeat; }
+.has-figure #guide-btn::before { background: #ffe9c9; box-shadow: 0 0 0 2px #251c20; }
+/* The hair rises over the disc; the coat is cut by its lower half. */
+#guide-btn canvas { grid-area: 1 / 1; position: relative; width: var(--d); height: calc(var(--d) * 1.13); border-radius: 0 0 calc(var(--d) / 2) calc(var(--d) / 2); } html:not(.has-figure) #figure { visibility: hidden; }
+#guide-btn span { position: relative; margin-top: -12px; padding: 3px 12px 0; background: var(--bg); color: var(--fg); border-radius: 4px; font-weight: 700; font-size: 16px; }
+#guide-btn.empty { min-height: 44px; align-items: center; } #guide-btn.empty::before { display: none; } #guide-btn.empty span { margin: 0; }
 #guide-box { width: min(390px, calc(100vw - 2 * var(--edge))); margin: 0 6px 8px 0; transform-origin: 90% 100%; transition: opacity 180ms ease, transform 220ms var(--out-ease); }
 @starting-style { #guide-box { opacity: 0; transform: scale(.95); } }
 /* The figure stands behind the card, so its cut edge never shows. */
-#guide-pose { display: block; height: 150px; width: auto; margin: 0 14px -22px auto; pointer-events: none; }
-.guide-card { position: relative; display: flex; flex-direction: column; max-height: calc(100svh - var(--bar) - 250px); padding: 10px 16px 14px; background: var(--panel); color: var(--panel-fg); border-radius: 6px; box-shadow: 0 0 0 2px var(--chip), 0 14px 44px rgb(0 0 0 / .45); }
+#guide-stage { height: 210px; margin: 0 0 -7px; pointer-events: none; } #guide-pose { display: block; height: 100%; width: auto; margin: 0 59px 0 auto; }
+/* He stands on the top edge of the card. */
+.has-figure #guide-pose { display: none; } #guide-stage canvas { display: block; width: 270px; height: 210px; margin-left: auto; }
+.guide-card { position: relative; display: flex; flex-direction: column; max-height: calc(100svh - var(--bar) - 290px); padding: 10px 16px 14px; background: var(--panel); color: var(--panel-fg); border-radius: 6px; box-shadow: 0 0 0 2px var(--chip), 0 14px 44px rgb(0 0 0 / .45); }
 .guide-top { display: flex; justify-content: space-between; align-items: center; }
 #guide-close { min-height: 44px; padding: 6px 0 3px 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 #guide-log { flex: 1 1 auto; min-height: 84px; max-height: 270px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; font-size: 18px; line-height: 1.4; }
@@ -213,7 +219,7 @@ legend, .field label { display: block; padding: 0; margin-bottom: 6px; font-weig
 #guide-form button[type=submit] { background: var(--pick); color: var(--pick-fg); } #mic { min-width: 72px; } #mic[aria-pressed=true] { background: var(--vermilion); color: #fff; }
 .voice { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 16px; } .voice input { width: 20px; height: 20px; accent-color: var(--panel-fg); }
 #mic-note { margin-top: 8px; font-size: 14px; }
-@media (max-height: 760px) { #guide-pose { display: none; } .guide-card { max-height: calc(100svh - var(--bar) - 130px); } }
+@media (max-height: 760px) { #guide-stage { display: none; } .guide-card { max-height: calc(100svh - var(--bar) - 130px); } }
 
 /* Dialogs */
 dialog { border: 0; padding: 0; color: var(--panel-fg); background: var(--panel); }
@@ -252,10 +258,10 @@ dialog::backdrop { background: rgb(0 0 0 / .8); }
   .card { top: 50%; }
   .talk .sheet { grid-template-columns: 1fr; } .talk .sheet > * { grid-column: 1; }
   #hub { right: var(--edge); bottom: 22px; } #hub-next, #hub-rooms { padding-right: 84px; } #hub button { padding-inline: 15px; }
-  #guide { right: 8px; } #blob-btn, #blob { width: 66px; } #blob { height: 66px; } [data-at=contact] #guide { visibility: hidden; }
-  #guide-box { width: calc(100vw - 28px); margin: 0 6px 6px 0; } #guide-pose { height: 120px; } #guide-log { max-height: 34svh; }
+  #guide { right: 8px; } #guide-btn { --d: 66px; } [data-at=contact] #guide { visibility: hidden; }
+  #guide-box { width: calc(100vw - 28px); margin: 0 6px 6px 0; } #guide-stage { height: 120px; } .has-figure #guide-stage { height: 168px; margin-bottom: -6px; } #guide-stage canvas { width: 216px; height: 168px; } #guide-log { max-height: 34svh; }
   /* On a tour the window shrinks to one line, so the room stays in view. */
-  .touring #guide-pose, .touring #guide-form, .touring #mic-note, .touring .guide-top, .touring #guide-log p:not(:last-child) { display: none; } .touring #guide-log { min-height: 0; } .touring .guide-card { padding-top: 16px; } .touring .chips { margin: 0; }
+  .touring #guide-stage, .touring #guide-form, .touring #mic-note, .touring .guide-top, .touring #guide-log p:not(:last-child) { display: none; } .touring #guide-log { min-height: 0; } .touring .guide-card { padding-top: 16px; } .touring .chips { margin: 0; }
   #end .note { max-width: none; padding-right: 90px; }
   #work-dialog:has(.tall) { grid-template-columns: 1fr; } .tall video { height: 56dvh; margin: 0 auto; } .wd-media.tall { background: #000; }
   #sent .sent-in { grid-template-columns: 1fr; gap: 0; } #sent img { height: 44dvh; justify-self: center; grid-row: 2; } #sent .sent-in > div { font-size: 19px; } #sent .row { margin: 20px 0; }

@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Choose your guide</title>
+<style>
+body{margin:0;background:#120c0a;color:#fff2dd;font:18px/1.4 "Anek Latin","Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:2;background:#120c0a;padding:18px 28px 14px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+h1{font-size:28px;margin:0 18px 0 0}button,a{font:inherit;font-weight:600;color:#fff2dd;background:#3a2a22;border:0;border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center}
+button:hover,a:hover{background:#4d392e}button[aria-pressed=true]{background:#ffb52e;color:#1a1012}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:18px;padding:8px 28px 40px}
+section{background:#241a15;border-radius:12px;overflow:hidden}canvas{display:block;width:100%;height:460px;background:#6b3a1c;cursor:grab;touch-action:pan-y}canvas:active{cursor:grabbing}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px}h2{font-size:21px;margin:0;color:#ffb52e}
+</style>
+<header><h1>Choose your guide</h1></header><main></main>
+<script type="module">
+import { createFigure, MEN } from '/src/warriors.js';
+const main = document.querySelector('main'), bar = document.querySelector('header'), all = [], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const moves = { Stand: 'stand', Hello: 'wave', Clap: 'applause', Weapon: 'sword', 'Thumbs up': 'ok', Think: 'think', Laugh: 'laugh', Bow: 'bow', Talk: 'welcome' };
+for (const [label, pose] of Object.entries(moves)) { const b = document.createElement('button'); b.textContent = label; b.ariaPressed = label === 'Stand'; b.onclick = () => { for (const x of bar.querySelectorAll('button')) x.ariaPressed = x === b; for (const f of all) { f.energy = label === 'Talk' ? 0.7 : 0; f.pose(pose); } }; bar.append(b); }
+const men = Object.keys(MEN).map((id, i) => [id, MEN[id], i + 1]);
+for (const [id, man, n] of [...men.slice(6), ...men.slice(0, 6)]) { // the new ones first
+  const card = document.createElement('section'), c = document.createElement('canvas'), row = document.createElement('div'), h = document.createElement('h2'), a = document.createElement('a'), api = { energy: 0 };
+  c.ariaLabel = man.name; c.role = 'img'; h.textContent = `${n}. ${man.name}`; a.href = `./?guide=${id}`; a.textContent = 'Try in the site'; row.className = 'row'; row.append(h, a); card.append(c, row); main.append(card);
+  await createFigure(c, still, api, id); new ResizeObserver(() => { api.view('figure', c.clientWidth, c.clientHeight); if (still) api.draw(0); }).observe(c); all.push(api); new IntersectionObserver(([e]) => { api.seen = e.isIntersecting; }).observe(c);
+  c.onpointerdown = (e) => { c.setPointerCapture(e.pointerId); let x = e.clientX; c.onpointermove = (m) => { api.root.parent.rotation.y += (m.clientX - x) * 0.012; x = m.clientX; if (still) api.draw(0); }; c.onpointerup = c.onpointercancel = () => { c.onpointermove = null; }; };
+}
+document.documentElement.dataset.ready = '';
+if (!still) { const loop = (t) => { for (const f of all) if (f.seen) f.draw(t / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script></html>

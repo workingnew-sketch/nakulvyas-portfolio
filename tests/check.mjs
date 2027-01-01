@@ -81,13 +81,13 @@ async function run(label, viewport) {
   await page.click('#sent [data-close]'); await wait(300);
 
   await scrollTo(1.2);
-  await page.click('#blob-btn'); await wait(500);
+  await page.click('#guide-btn'); await wait(500);
   await page.type('#guide-in', 'how much does it cost'); await page.keyboard.press('Enter'); await wait(300);
   const lastAnswer = () => page.$eval('#guide-log p.guide:last-child', (e) => e.textContent);
   ok(`${label} guide answers`, (await lastAnswer()).includes('Prices are not listed'), await lastAnswer());
   await shot('guide');
   const landed = async () => { await wait(1300); await page.waitForFunction(() => !document.documentElement.classList.contains('flying'), { timeout: 9000 }); await wait(300); };
-  const reopen = async () => { if (await page.$eval('#guide-box', (b) => b.hidden)) { await page.click('#blob-btn'); await wait(300); } };
+  const reopen = async () => { if (await page.$eval('#guide-box', (b) => b.hidden)) { await page.click('#guide-btn'); await wait(300); } };
   const askGuide = async (q) => { await reopen(); await page.type('#guide-in', q); await page.keyboard.press('Enter'); await wait(300); };
   const press = (text) => page.evaluate((t) => [...document.querySelectorAll('#guide-next > *')].find((b) => b.textContent === t).click(), text);
   await askGuide('Tell me a joke'); const j1 = await lastAnswer(); await press('Another joke'); await wait(200);

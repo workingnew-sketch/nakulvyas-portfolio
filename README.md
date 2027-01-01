@@ -20,6 +20,12 @@ A 3D castle with five rooms: About, Work, Skills, Tools and Contact. Built with 
 - `src/style.css`: page colours and type (`:root` is the dark theme, `[data-theme=light]` the light one).
 - `THEMES` in `src/castle.js`: castle, sky and room colours for both themes.
 - `src/castle.js`: castle and rooms. `src/journey.js`: camera path and room props.
+- `src/model.js`: connects the guide to his 3D model, `public/character.glb`. It picks a face for each pose name; his arms stay folded. `src/guide3d.js` draws the model: shading, ink lines, eyes, blinking.
+- `src/lips.js`: lip sync. The browser says when each word starts, and the mouth shapes come from the spelling. Add names that are said differently from their spelling to `WORDS`.
+- `src/nakul.js`: the earlier guide figure, built in code. The site no longer loads it. To go back, import it in place of `./model.js` in `src/main.js`. It has clothes, poses and movement. `src/head.js` is the head, `src/expression.js` paints blinking, looking and talking, `src/shapes.js` has the shape tools.
+- `public/face-front.webp` and `public/face-side.webp`: the drawings of Nakul that colour the head. The head's measurements in `src/head.js` belong to these two pictures.
+- `guide.html`: a page to look at the figure while working (`npm run dev`, then `/guide.html`). It is not published.
+- `public/guide.webp`: a still picture of the 3D model, shown until the 3D is ready or when 3D is off. It is taken with the same camera as the chat window, so the change is not visible.
 - `public/icon.png` and `public/favicon.ico`: the face from the logo, for browser tabs and Google results. Keep these names: Google wants a fixed address.
 - `public/`: photo, pose cut-outs, project images and videos. A new project needs `public/work/<id>.webp`; reels also need `<id>.mp4` and `<id>-loop.mp4`.
 
