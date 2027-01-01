@@ -3,6 +3,8 @@
 import { createBrain } from './brain.js';
 import { IDLE } from './answers.js';
 import { createLips } from './lips.js';
+import { latin } from './hinglish.js';
+import { clipsFor, pieces } from './voice.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -22,18 +24,61 @@ export function createGuide({ go, openWork, startForm, setTheme, figure, still }
   }
   addEventListener('resize', place);
 
-  function hush() { utter = null; lips.stop(); figure.energy = 0; window.speechSynthesis?.cancel(); }
-  function speak(line) {
+  function hush() { utter = null; player.pause(); lips.stop(); figure.energy = 0; window.speechSynthesis?.cancel(); }
+
+  // Nakul's own recorded voice comes first. The browser's voice is for a line that has no recording, or when one does not load.
+  const player = new Audio(); player.preload = 'auto';
+  let clips; // name of each clip: when its words start, in hundredths of a second
+  const loadClips = () => (clips ??= fetch('./voice/clips.json').then((r) => (r.ok ? r.json() : {})).catch(() => { clips = null; return {}; }));
+  async function speak(answer) {
+    hush();
+    if (!voice.checked) return;
+    const mine = utter = {}, known = await loadClips();
+    if (utter !== mine) return; // another answer came first
+    const list = clipsFor(answer.say || '', known);
+    if (!list) return speakBrowser(answer);
+    const play = (i) => {
+      const c = list[i], starts = [...c.text.matchAll(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}]+)*/gu)].map((m, k) => [m.index, known[c.id][k] / 100]);
+      let k = 0, begun = false;
+      const follow = () => {
+        if (utter !== mine || player.ended) return;
+        if (!begun && player.currentTime > 0) { begun = true; figure.energy = 0.7; lips.start(c.text, performance.now()); }
+        while (begun && k < starts.length && player.currentTime >= starts[k][1]) lips.word(starts[k++][0], performance.now());
+        requestAnimationFrame(follow);
+      };
+      player.onended = () => { if (utter !== mine) return; lips.stop(); if (i + 1 < list.length) play(i + 1); else hush(); };
+      const lost = (e) => { if (utter !== mine) return; if (e?.name === 'NotAllowedError') hush(); else speakBrowser({ say: list.slice(i).map((x) => x.text).join(' '), text: answer.text }); };
+      player.onerror = lost;
+      player.src = `./voice/${c.id}.mp3`; player.play().then(follow, (e) => e.name !== 'AbortError' && lost(e));
+      if (list[i + 1]) fetch(`./voice/${list[i + 1].id}.mp3`).catch(() => {}); // the next piece is ready in time
+    };
+    play(0);
+  }
+
+  // The guide is a man, so a man's voice comes first: a Hindi one, or an Indian English one that reads the Hindi in Latin letters.
+  const failed = new Set(); // voices that could not speak here, such as an online voice without a connection
+  function pickVoice() {
+    const all = speechSynthesis.getVoices().filter((v) => !failed.has(v.voiceURI)), from = (lang) => all.filter((v) => v.lang.replace('_', '-').startsWith(lang));
+    const hindi = from('hi'), indian = from('en-IN'), man = (v) => /madhur|मधुर|hemant|ravi|prabhat|rishi|\bmale\b/i.test(v.name);
+    return hindi.find(man) || indian.find(man) || hindi[0] || indian[0] || from('en')[0] || null;
+  }
+  // Said in short pieces: Chrome cuts off its online voices after about 15 seconds.
+  function speakBrowser(answer) {
+    const { say: hinglish, text } = answer;
     hush();
     if (!voice.checked || !('speechSynthesis' in window)) return;
-    const u = utter = new SpeechSynthesisUtterance(line), mine = (fn) => (e) => { if (utter === u) fn(e); }; // ignore late news from a line that was cut off
-    const voices = speechSynthesis.getVoices();
-    u.voice = voices.find((v) => v.lang.replace('_', '-') === 'en-IN') || voices.find((v) => v.lang.startsWith('en')) || null;
-    u.lang = u.voice?.lang || 'en-IN';
-    u.onstart = mine(() => { figure.energy = 0.7; lips.start(line, performance.now()); });
-    u.onboundary = mine((e) => { if (e.name !== 'sentence') lips.word(e.charIndex, performance.now()); });
-    u.onend = u.onerror = mine(hush);
-    speechSynthesis.speak(u);
+    const v = pickVoice(), lang = v?.lang.replace('_', '-') || 'hi-IN', hindi = lang.startsWith('hi');
+    const lines = pieces(hindi || lang === 'en-IN' ? hinglish || text : text); // other voices cannot say Hindi at all
+    const all = utter = lines.map((line, i) => {
+      const words = hindi ? line : latin(line), u = new SpeechSynthesisUtterance(words), mine = (fn) => (e) => { if (utter === all) fn(e); }; // ignore late news from a line that was cut off
+      u.voice = v; u.lang = lang;
+      u.onstart = mine(() => { figure.energy = 0.7; lips.start(words, performance.now(), line); });
+      u.onboundary = mine((e) => { if (e.name !== 'sentence') lips.word(e.charIndex, performance.now()); });
+      u.onend = mine(() => (i === lines.length - 1 ? hush() : lips.stop()));
+      u.onerror = mine((e) => { if (v && !['canceled', 'interrupted', 'not-allowed'].includes(e.error)) { failed.add(v.voiceURI); speakBrowser(answer); } else hush(); });
+      return u;
+    });
+    for (const u of all) speechSynthesis.speak(u);
   }
 
   // Wait for a flight that is already on its way, then do the thing.
@@ -76,7 +121,7 @@ export function createGuide({ go, openWork, startForm, setTheme, figure, still }
     next.replaceChildren(...(a.actions || []).slice(0, 4).map((x) => button(x, true)), ...asks.slice(0, Math.max(2, 4 - (a.actions || []).length)).map((x) => button(x)));
     box.classList.toggle('touring', !!a.touring);
     figure.pose(a.pose, 12); place(); reveal(); // the buttons and the tour change the height of the conversation
-    if (aloud) speak(a.text);
+    if (aloud) speak(a);
     if (a.auto) run(a.auto, 700, a.id === 'tour');
     clearTimeout(idle);
     idle = setTimeout(() => !box.hidden && !document.hidden && (say('guide', IDLE.text), figure.pose(IDLE.pose, 20)), 90000);
@@ -129,5 +174,6 @@ export function createGuide({ go, openWork, startForm, setTheme, figure, still }
   });
   box.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggle(false); });
   window.speechSynthesis?.getVoices();
-  return { arrived() { root.classList.add('has-figure'); place(); figure.pose(box.hidden ? 'welcome' : 'wave', 4); } };
+  btn.addEventListener('pointerenter', loadClips, { once: true });
+  return { arrived() { loadClips(); root.classList.add('has-figure'); place(); figure.pose(box.hidden ? 'welcome' : 'wave', 4); } };
 }

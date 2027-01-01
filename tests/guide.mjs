@@ -1,6 +1,8 @@
 // Asks the guide many questions and checks which answer it picks. Usage: node tests/guide.mjs
 import { createBrain } from '../src/brain.js';
-import { JOKES, TOUR } from '../src/answers.js';
+import { FACTS, JOKES, TOPICS, TOUR } from '../src/answers.js';
+import { JOKES_SAY, TOUR_SAY, latin, spoken } from '../src/hinglish.js';
+import { sounds } from '../src/lips.js';
 import { PROJECTS, SERVICES, TOOLS } from '../src/content.js';
 
 const V = 'service:Reels and video editing', W = 'service:Website design', M = 'service:Meta Ads', G = 'service:Graphic design', A = 'service:AI images and video', S = 'service:SEO, AEO and GEO', C = 'service:Social media content', T = 'service:Tools and web apps';
@@ -59,7 +61,9 @@ const ONE = {
 };
 let bad = 0, n = 0;
 const check = (name, ok, info) => { n++; if (!ok) { bad++; console.log('FAIL', name, info ?? ''); } };
-for (const [id, qs] of Object.entries(ONE)) for (const q of qs) { const a = createBrain().reply(q); check(`"${q}"`, a.id === id, `wanted ${id}, got ${a.id} (${a.score?.toFixed(2)})`); }
+// Everything the guide says aloud must exist in Hinglish, and must be readable by a voice that knows only Latin letters.
+const hinglish = (name, a) => check(`Hinglish for ${name}`, /[\u0900-\u097F]/.test(a.say || '') && !/undefined|null|NaN/.test(a.say) && !/[\u0900-\u097F]/.test(latin(a.say)), a.say);
+for (const [id, qs] of Object.entries(ONE)) for (const q of qs) { const a = createBrain().reply(q); hinglish(`"${q}"`, a); check(`"${q}"`, a.id === id, `wanted ${id}, got ${a.id} (${a.score?.toFixed(2)})`); }
 
 // Every project, service and tool in content.js can be asked about by name.
 for (const p of PROJECTS) check(p.title, createBrain().reply(`tell me about ${p.title}`).id === `project:${p.id}`, createBrain().reply(`tell me about ${p.title}`).id);
@@ -75,7 +79,13 @@ const talks = [
   [['give me a tour', 'Room one'], ['next', 'Room two'], ['next room', 'Room three'], ['next', 'Room four'], ['next', 'Last room']],
   [['give me a tour', 'Room one'], ['stop', 'Tour over']],
 ];
-for (const t of talks) { const b = createBrain(); for (const [q, want] of t) { const a = b.reply(q); check(`talk "${q}"`, a.text.includes(want), a.text); } }
+for (const t of talks) { const b = createBrain(); for (const [q, want] of t) { const a = b.reply(q); hinglish(`talk "${q}"`, a); check(`talk "${q}"`, a.text.includes(want), a.text); } }
+
+for (const e of [...TOPICS, ...FACTS]) if (e.id !== 'example') check(`${e.id} has as many Hinglish versions`, (Array.isArray(e.text) ? e.text : [0]).every((_, i) => spoken(e.id, {}, i)) && !(Array.isArray(e.text) && spoken(e.id, {}, e.text.length)));
+check('every joke and tour stop has its Hinglish', JOKES_SAY.length === JOKES.length && TOUR_SAY.length === TOUR.length);
+hinglish('hello', createBrain().hello());
+check('Hindi in Latin letters', latin('नमस्ते! मैं आपको घुमा देता हूँ। समझ, सड़क, ज़रूर।') === 'namaste! main aapko ghuma deta hoon. samajh, sarak, zaroor.', latin('नमस्ते! मैं आपको घुमा देता हूँ। समझ, सड़क, ज़रूर।'));
+check('lips close for Hindi p, b and m', ['काम', 'आप', 'सब'].every((w) => sounds(w).endsWith('M')) && sounds('भी') === 'MY', ['काम', 'आप', 'सब', 'भी'].map(sounds).join());
 
 const b = createBrain(), seen = new Set([b.reply('tell me a joke').text]);
 for (let i = 1; i < JOKES.length; i++) seen.add(b.reply('another one').text);

@@ -1,6 +1,8 @@
 // Lip sync for the browser's voice. The browser gives no sound to measure, but it says when each word starts.
 // Every word is turned into mouth shapes from its spelling, and played from that moment. Pauses keep the mouth closed.
 
+import { syllables } from './hinglish.js';
+
 // Mouth shapes: amounts of the model's face shapes, and how long each takes compared with the others.
 const V = (o, d) => ({ o, d });
 const SHAPE = {
@@ -15,7 +17,11 @@ const DIGITS = ['SYRO', 'WUT', 'TQ', 'DRY', 'FOR', 'FAYF', 'SITS', 'SEFET', 'EYT
 const RULES = [[/^(tion|sion)/, 'CUT'], [/^(ight|igh)/, 'AYT'], [/^ough/, 'O'], [/^augh/, 'OF'], [/^tch/, 'C'], [/^(sh|ch)/, 'C'], [/^ph/, 'F'], [/^th/, 'D'], [/^wh/, 'W'], [/^(ck|ng|gh|kn)/, 'T'], [/^qu/, 'TW'], [/^(ee|ea|ie)/, 'Y'], [/^(ai|ay|ei|ey)/, 'EY'], [/^(oo|ew|ue)/, 'Q'], [/^(ou|ow)/, 'AQ'], [/^(oa|oe)/, 'O'], [/^(oi|oy)/, 'OY'], [/^(au|aw)/, 'O'], [/^(er|ir|ur)/, 'R'], [/^a[^aeiouywr]e(?![a-z])/, 'EY_'], [/^i[^aeiouywr]e(?![a-z])/, 'AY_'], [/^o[^aeiouywr]e(?![a-z])/, 'O_'], [/^u[^aeiouywr]e(?![a-z])/, 'Q_'], [/^(mm|pp|bb)/, 'M'], [/^ff/, 'F'], [/^(ss|zz)/, 'S'], [/^(tt|dd|ll|nn|gg|cc)/, 'T'], [/^rr/, 'R']];
 const ONE = { a: 'A', b: 'M', c: 'T', d: 'T', e: 'E', f: 'F', g: 'T', h: 'H', i: 'I', j: 'C', k: 'T', l: 'T', m: 'M', n: 'T', o: 'O', p: 'M', q: 'T', r: 'R', s: 'S', t: 'T', u: 'U', v: 'F', w: 'W', x: 'TS', y: 'Y', z: 'S' };
 
+// Hindi is written the way it is said, so each letter gives its sound directly.
+const HINDI = { a: 'U', aa: 'A', i: 'I', ee: 'Y', u: 'Q', oo: 'Q', e: 'E', ai: 'E', ye: 'IE', yee: 'Y', o: 'O', au: 'O', ri: 'RI', p: 'M', ph: 'M', b: 'M', bh: 'M', m: 'M', f: 'F', v: 'F', s: 'S', z: 'S', sh: 'C', ch: 'C', chh: 'C', j: 'C', jh: 'C', r: 'R', rh: 'R', h: 'H', y: 'I' };
+
 export function sounds(word) {
+  if (/[\u0900-\u097F]/.test(word)) return syllables(word).map(([s]) => HINDI[s] || 'T').join('');
   if (/^\d+$/.test(word)) return [...word].map((c) => DIGITS[c]).join('');
   if (/^[A-Z]{2,4}$/.test(word)) return [...word.toLowerCase()].map((c) => LETTERS[c]).join(''); // AI, SEO
   if (/['’]s$/i.test(word)) return sounds(word.slice(0, -2)) + 'S';
@@ -36,14 +42,17 @@ const UNIT = 74; // milliseconds for one unit at normal speed, corrected while t
 const NONE = {}, REST = { viseme_AA: 0.16, viseme_EE: 0.1 };
 export function shapesOf(word) { const s = [...sounds(word)].map((c) => SHAPE[c]), d = s.reduce((n, x) => n + x.d, 0) || 1; let at = 0; return { units: d, list: s.map((x) => { const mid = at + x.d / 2; at += x.d; return { o: x.o, mid }; }) }; }
 
+const WORD = /[\p{L}\p{M}\p{N}]+(?:['’][\p{L}]+)*/gu;
+
 export function createLips() {
   let words = [], now = null, started = 0, heard = false, on = false, pace = 1;
   const begin = (i, t) => { const w = words[i]; if (w) now = { i, t, ms: w.units * UNIT * pace * w.slow, w }; };
   return {
     get speaking() { return on; },
-    // The voice has begun this text.
-    start(text, t) {
-      words = [...text.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu)].map((m) => { const after = text.slice(m.index + m[0].length); return { from: m.index, to: m.index + m[0].length, slow: /^["')\]]*\s*[.,!?:;–—]/.test(after) || !after.trim() ? 1.25 : 1, gap: /^["')\]]*[.!?:;]/.test(after) ? 750 : /^["')\]]*\s*[,–—(]/.test(after) ? 420 : 0, ...shapesOf(m[0]) }; });
+    // The voice has begun this text. `source` is the same words as they were written, if the voice got another spelling.
+    start(text, t, source = text) {
+      const written = source.match(WORD);
+      words = [...text.matchAll(WORD)].map((m, i) => { const after = text.slice(m.index + m[0].length); return { from: m.index, to: m.index + m[0].length, slow: /^["')\]]*\s*[.,!?:;–—।]/.test(after) || !after.trim() ? 1.25 : 1, gap: /^["')\]]*[.!?:;।]/.test(after) ? 750 : /^["')\]]*\s*[,–—(]/.test(after) ? 420 : 0, ...shapesOf(written[i] || m[0]) }; });
       now = null; heard = false; on = true; started = t;
     },
     // The voice has reached the word at this place in the text.

@@ -14,6 +14,8 @@ A 3D castle with five rooms: About, Work, Skills, Tools and Contact. Built with 
 
 - `src/content.js`: contact details, projects, services and tools.
 - `src/answers.js`: what the guide knows, its jokes and its tour. New projects, services and tools are picked up from `content.js`.
+- `src/hinglish.js`: what the guide says aloud, in Hinglish. The window still shows the English text. When you change an answer in `answers.js`, or a project or service in `content.js`, change its line here too. Without a line, the guide reads the English text. It speaks with the recordings in `public/voice/`. A line without a recording uses the visitor's own browser voice: a male Hindi voice if there is one, then a male Indian English voice, then any Hindi voice.
+- `public/voice/`: the lines in Nakul's own cloned voice, made with Chatterbox (MIT licence). Each file is named after its words, so a changed line falls back to the browser's voice until it is recorded again. `clips.json` says when each word starts, for the lips. To record changed lines: `node tools/voice/lines.mjs lines.json`, then `say.py`, `check.py`, `pick.py` and `pack.mjs` from `tools/voice/`; the first lines of each file say how. Test it with `node tests/voice.mjs <url>` and `node tests/voice.mjs <url> phone`. `src/voice.js` finds the recordings for an answer.
 - `src/brain.js`: how the guide understands a question. Test it with `node tests/guide.mjs`. Test the phone layouts, swipes and turning the phone with `node tests/phone.mjs <url>`.
 - `index.html`: headings and the story text.
 - `public/sitemap.xml`: the pages search engines should visit. Add a line for every new page.
@@ -21,7 +23,7 @@ A 3D castle with five rooms: About, Work, Skills, Tools and Contact. Built with 
 - `THEMES` in `src/castle.js`: castle, sky and room colours for both themes.
 - `src/castle.js`: castle and rooms. `src/journey.js`: camera path and room props.
 - `src/model.js`: connects the guide to his 3D model, `public/character.glb`. It picks a face for each pose name; his arms stay folded. `src/guide3d.js` draws the model: shading, ink lines, eyes, blinking.
-- `src/lips.js`: lip sync. The browser says when each word starts, and the mouth shapes come from the spelling. Add names that are said differently from their spelling to `WORDS`.
+- `src/lips.js`: lip sync. `clips.json`, or the browser for its own voice, says when each word starts, and the mouth shapes come from the spelling, in English and in Devanagari. Add names that are said differently from their spelling to `WORDS`.
 - `src/nakul.js`: the earlier guide figure, built in code. The site no longer loads it. To go back, import it in place of `./model.js` in `src/main.js`. It has clothes, poses and movement. `src/head.js` is the head, `src/expression.js` paints blinking, looking and talking, `src/shapes.js` has the shape tools.
 - `public/face-front.webp` and `public/face-side.webp`: the drawings of Nakul that colour the head. The head's measurements in `src/head.js` belong to these two pictures.
 - `guide.html`: a page to look at the figure while working (`npm run dev`, then `/guide.html`). It is not published.

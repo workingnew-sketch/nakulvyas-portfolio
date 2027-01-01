@@ -3,6 +3,7 @@
 //
 // An entry: `words` are strong clues, `ask` are example questions, `text` is the answer
 // (a string or a function that gets what the visitor mentioned), `actions` are the buttons.
+// What is said aloud for each answer is in hinglish.js.
 // `aspect` entries (price, time...) win over the topic they are asked about.
 import { CONTACT, GOALS, PROJECTS, SERVICES, TOOLS } from './content.js';
 
@@ -99,7 +100,7 @@ export const FACTS = [
   { id: 'reviews', aspect: true, words: 'review testimonial client customer feedback rating reference', ask: ['who are your clients', 'do you have reviews', 'any testimonials', 'have you worked with big clients', 'which companies have you worked with'], pose: 'embarrassed',
     text: 'There are no client names or reviews on this site yet. You can judge the finished projects yourself.', actions: [GO.work], ask_nakul: true },
   { id: 'spoken', aspect: true, words: 'language speak hindi english', ask: ['which languages do you speak', 'does nakul speak hindi', 'can we talk in hindi', 'which language'], pose: 'call-me',
-    text: 'This site is in English, and I understand common Hindi words too. For the language Nakul prefers on a call, just ask in your message.', actions: [GO.contact] },
+    text: 'This site is written in English. I speak Hinglish, and I understand common Hindi words too. For the language Nakul prefers on a call, just ask in your message.', actions: [GO.contact] },
 
   // ---- Hiring ----
   { id: 'price', aspect: true, strong: 2, words: 'price rate charge budget fee package quote quotation cheap expensive discount free afford rupee money', ask: ['how much does it cost', 'what are your rates', 'price of a website', 'how much for a reel', 'is it free', 'give me a quote', 'any discount'], pose: 'steeple',

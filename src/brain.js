@@ -1,5 +1,6 @@
 // Turns a visitor's sentence into an answer. No network and no page access, so it can be tested in Node.
 import { FACTS, HELLO, JOKES, LOST, PROJECTS, TOPICS, TOUR, askNakul, examples, open } from './answers.js';
+import { HELLO_SAY, JOKES_SAY, LOST_SAY, PROJECT_SAY, SERVICE_SAY, TOUR_SAY, exampleSay, spoken } from './hinglish.js';
 
 const PHRASES = [
   [/\bhw\b/g, 'how'], [/\bwhats\b/g, 'what is'], [/\b(this|the) (web ?)?(site|page)\b/g, 'thissite'], [/\bvoice[ -]overs?\b/g, ' voiceover '], [/\bmobile (no|num|number)\b/g, ' phone number '],
@@ -85,36 +86,37 @@ function match(text) {
 }
 
 const COMMAND = /^\s*(please\s+|can you\s+|could you\s+|ok(ay)?\s+)*(show|take|go|open|play|bring|visit|jump|walk|watch|switch|let me see|i want to see|let us see)\b|\bdikhao\b|दिखाओ/i;
+const people = (p) => p.source.replace(/^.*?:\s*/, '').replace(' and ', ' और ');
 const has = (all, ...w) => w.some((x) => all.includes(x));
 
 export function createBrain(random = Math.random) {
   const state = { topic: null, item: null, service: null, tour: -1, jokes: [], last: {} };
-  const pick = (id, text) => {
-    if (!Array.isArray(text)) return text;
-    const i = ((state.last[id] ?? Math.floor(random() * text.length) - 1) + 1) % text.length;
-    state.last[id] = i; return text[i];
-  };
+  // Which version of an answer to give this time.
+  const version = (id, text) => (Array.isArray(text) ? (state.last[id] = ((state.last[id] ?? Math.floor(random() * text.length) - 1) + 1) % text.length) : 0);
 
   function joke(all = []) {
     if (!state.jokes.length) state.jokes = JOKES.map((_, i) => i).sort(() => random() - 0.5);
     const wanted = state.jokes.findIndex((i) => words(JOKES[i].about).map(stem).some((t) => all.includes(t)));
     const [i] = state.jokes.splice(Math.max(0, wanted), 1);
     state.topic = 'joke';
-    return { id: 'joke', pose: JOKES[i].pose, text: JOKES[i].text, actions: [], chips: ['Another joke', 'Show me the work'] };
+    return { id: 'joke', pose: JOKES[i].pose, text: JOKES[i].text, say: JOKES_SAY[i], actions: [], chips: ['Another joke', 'Show me the work'] };
   }
   function tour(step) {
     state.tour = step; state.topic = 'tour';
     const s = TOUR[step], last = step === TOUR.length - 1;
     if (last) state.tour = -1;
-    return { id: 'tour', touring: true, pose: s.pose, text: s.text, auto: { go: s.go }, actions: last ? [{ label: 'Done', close: true }] : [{ label: 'Next room', ask: 'Next room' }, { label: 'End the tour', ask: 'End the tour' }], chips: [] };
+    return { id: 'tour', touring: true, pose: s.pose, text: s.text, say: TOUR_SAY[step], auto: { go: s.go }, actions: last ? [{ label: 'Done', close: true }] : [{ label: 'Next room', ask: 'Next room' }, { label: 'End the tour', ask: 'End the tour' }], chips: [] };
   }
   function answer(e, ctx) {
     const f = (v) => (typeof v === 'function' ? v(ctx) : v);
     state.topic = e.kind || e.id; state.item = e.item ?? null;
     if (e.kind === 'service') state.service = e.item;
-    return { id: e.id, pose: e.pose, text: pick(e.id, f(e.text)), actions: [...(f(e.actions) || []), ...(e.ask_nakul ? [askNakul(ctx.asked)] : [])], chips: e.chips || [] };
+    const text = f(e.text), i = version(e.id, text);
+    const say = e.id === 'example' ? exampleSay(ctx.service, (ctx.service ? examples(ctx.service) : [PROJECTS[0], PROJECTS.find((p) => p.video)]).map((p) => p.title)) : spoken(e.id, ctx, i);
+    return { id: e.id, pose: e.pose, text: Array.isArray(text) ? text[i] : text, say, actions: [...(f(e.actions) || []), ...(e.ask_nakul ? [askNakul(ctx.asked)] : [])], chips: e.chips || [] };
   }
-  const about = (p, text, extra = []) => { state.topic = 'project'; state.item = p; return { id: `project:${p.id}`, pose: 'who-me', text, actions: [open(p), ...extra], chips: ['Next project', 'How much does it cost?'] }; };
+  const role = (p) => PROJECT_SAY[p.id]?.role ?? p.role;
+  const about = (p, text, say, extra = []) => { state.topic = 'project'; state.item = p; return { id: `project:${p.id}`, pose: 'who-me', text, say, actions: [open(p), ...extra], chips: ['Next project', 'How much does it cost?'] }; };
 
   function one(text) {
     const m = match(text), { all, terms } = m, command = COMMAND.test(text);
@@ -125,10 +127,10 @@ export function createBrain(random = Math.random) {
     // Theme and tour are commands, not questions.
     if (/\b(dark|light|black|white)\s+(mode|theme)\b|\b(change|switch|toggle)\b.*\b(theme|colou?rs?|mode)\b|\b(go|turn|make it)\s+(dark|light)\b/i.test(text)) {
       const theme = /\b(light|white)\b/i.test(text) ? 'light' : /\b(dark|black)\b/i.test(text) ? 'dark' : 'other';
-      return { id: 'theme', pose: 'thanks', text: theme === 'other' ? 'Theme changed.' : `${theme === 'light' ? 'Light' : 'Dark'} theme is on.`, auto: { theme }, actions: [{ label: 'Change it back', ask: theme === 'light' ? 'Dark theme' : 'Light theme' }], chips: [] };
+      return { id: 'theme', pose: 'thanks', text: theme === 'other' ? 'Theme changed.' : `${theme === 'light' ? 'Light' : 'Dark'} theme is on.`, say: theme === 'other' ? 'Theme बदल दिया।' : `लीजिए, ${theme} theme चालू है।`, auto: { theme }, actions: [{ label: 'Change it back', ask: theme === 'light' ? 'Dark theme' : 'Light theme' }], chips: [] };
     }
     if (has(all, 'tour') || /\bshow me around\b|\bwalk me through\b/i.test(text)) {
-      if (has(all, 'end', 'stop', 'exit', 'quit', 'cancel', 'no')) { state.tour = -1; return { id: 'tour-end', pose: 'thanks', text: 'Tour over. Look around as you like, or ask me something.', actions: [], chips: ['Show me the work', 'How do we start?'] }; }
+      if (has(all, 'end', 'stop', 'exit', 'quit', 'cancel', 'no')) { state.tour = -1; return { id: 'tour-end', pose: 'thanks', text: 'Tour over. Look around as you like, or ask me something.', say: 'Tour ख़त्म। आराम से घूमिए, या मुझसे कुछ पूछिए।', actions: [], chips: ['Show me the work', 'How do we start?'] }; }
       return tour(0);
     }
     if (state.tour >= 0 && terms.length <= 2 && has(all, 'next', 'continu', 'forward', 'yes', 'ok', 'okay')) return tour(state.tour + 1);
@@ -138,7 +140,7 @@ export function createBrain(random = Math.random) {
     if (room && command) {
       const go = (room[1] || room[2]).toLowerCase().replace(/^(skill|tool)$/, '$1s'), s = TOUR.find((x) => x.go === go);
       state.topic = go;
-      return { id: `room:${go}`, pose: s.pose, text: s.text.replace(/^[^:]+: /, ''), auto: { go }, actions: [], chips: go === 'contact' ? [] : ['Give me a tour', 'What can I ask you?'] };
+      return { id: `room:${go}`, pose: s.pose, text: s.text.replace(/^[^:]+: /, ''), say: TOUR_SAY[TOUR.indexOf(s)].replace(/^.*?, /, 'ये है '), auto: { go }, actions: [], chips: go === 'contact' ? [] : ['Give me a tour', 'What can I ask you?'] };
     }
 
     // Follow-ups: short sentences that lean on the last answer.
@@ -148,25 +150,30 @@ export function createBrain(random = Math.random) {
     if (p && !person) {
       const next = has(all, 'next', 'another', 'other'), short = m.project || terms.length <= 3;
       if (!m.project && next && short) { const q = PROJECTS[(PROJECTS.indexOf(p) + 1) % PROJECTS.length]; return answer(TOPICS.find((t) => t.item === q), ctx); }
-      if (short && has(all, 'role', 'part', 'responsibl') && !has(all, 'time')) return about(p, `On ${p.title}, Nakul did: ${p.role[0].toLowerCase()}${p.role.slice(1)}.`);
-      if (short && has(all, 'who', 'speaker', 'guest', 'person', 'people') && !has(all, 'nakul', 'you')) return about(p, p.source ? `${p.source}. The footage belongs to the podcast creators.` : `${p.title} is Nakul's own project: ${p.role[0].toLowerCase()}${p.role.slice(1)}.`);
-      if (short && has(all, 'tool', 'softwar') && !m.tool) return about(p, `The site does not say which tools went into ${p.title}. ${p.video ? 'For reels, Nakul uses Premiere Pro, After Effects and ChatGPT.' : 'For websites, Nakul uses Google Stitch, Figma and Claude.'}`);
+      if (short && has(all, 'role', 'part', 'responsibl') && !has(all, 'time')) return about(p, `On ${p.title}, Nakul did: ${p.role[0].toLowerCase()}${p.role.slice(1)}.`, `${p.title} में Nakul का काम था ${role(p)}।`);
+      if (short && has(all, 'who', 'speaker', 'guest', 'person', 'people') && !has(all, 'nakul', 'you')) return about(p, p.source ? `${p.source}. The footage belongs to the podcast creators.` : `${p.title} is Nakul's own project: ${p.role[0].toLowerCase()}${p.role.slice(1)}.`,
+        p.source ? `इस podcast में हैं ${people(p)}। Footage podcast creators की है।` : `${p.title} Nakul का अपना project है। काम था ${role(p)}।`);
+      if (short && has(all, 'tool', 'softwar') && !m.tool) return about(p, `The site does not say which tools went into ${p.title}. ${p.video ? 'For reels, Nakul uses Premiere Pro, After Effects and ChatGPT.' : 'For websites, Nakul uses Google Stitch, Figma and Claude.'}`,
+        `${p.title} में कौन से tools लगे, ये site पर नहीं लिखा है। ${p.video ? 'Reels के लिए Nakul Premiere Pro, After Effects और ChatGPT use करते हैं।' : 'Websites के लिए Nakul Google Stitch, Figma और Claude use करते हैं।'}`);
       if (short && /\b(download|buy|purchase|install|free|price|cost|licen[cs]e|sign ?up|try|access)\b/i.test(text) && !p.video) {
-        return about(p, p.link ? `${p.title} is online, so you can open it now. This site does not list a price for it.` : `There is no public link or price for ${p.title} on this site. Ask Nakul for access.`, p.link ? [{ label: 'Visit the website', href: p.link }] : [askNakul(ctx.asked)]);
+        return about(p, p.link ? `${p.title} is online, so you can open it now. This site does not list a price for it.` : `There is no public link or price for ${p.title} on this site. Ask Nakul for access.`,
+          p.link ? `${p.title} online है, आप अभी खोल सकते हैं। इसका price इस site पर नहीं लिखा है।` : `${p.title} का public link या price इस site पर नहीं है। Access के लिए Nakul से पूछ लीजिए।`, p.link ? [{ label: 'Visit the website', href: p.link }] : [askNakul(ctx.asked)]);
       }
-      if (!m.project && terms.length <= 2 && has(all, 'link', 'url', 'open', 'play', 'show', 'visit', 'watch')) { const a = about(p, `Here is ${p.title}.`, p.link ? [{ label: 'Visit the website', href: p.link }] : []); a.auto = open(p); return a; }
-      if (!m.project && terms.length <= 1 && has(all, 'more', 'detail', 'this', 'it')) return about(p, `${p.title}. ${p.kind}. Nakul's part: ${p.role[0].toLowerCase()}${p.role.slice(1)}.${p.source ? ` ${p.source}.` : ''}`, p.link ? [{ label: 'Visit the website', href: p.link }] : []);
+      if (!m.project && terms.length <= 2 && has(all, 'link', 'url', 'open', 'play', 'show', 'visit', 'watch')) { const a = about(p, `Here is ${p.title}.`, `ये रहा ${p.title}।`, p.link ? [{ label: 'Visit the website', href: p.link }] : []); a.auto = open(p); return a; }
+      if (!m.project && terms.length <= 1 && has(all, 'more', 'detail', 'this', 'it')) return about(p, `${p.title}. ${p.kind}. Nakul's part: ${p.role[0].toLowerCase()}${p.role.slice(1)}.${p.source ? ` ${p.source}.` : ''}`,
+        `${p.title} में Nakul का काम था ${role(p)}।${p.source ? ` Podcast में हैं ${people(p)}।` : ''}`, p.link ? [{ label: 'Visit the website', href: p.link }] : []);
     }
     // "How much is it?" after talking about a service means that service.
     if (!ctx.service && state.service && terms.length <= 2) ctx.service = state.service;
     if (!m.service && state.topic === 'service' && has(all, 'more', 'detail') && terms.length <= 1 && ctx.service) {
       const e = examples(ctx.service);
-      return { id: 'service-more', pose: ctx.service.pose, text: `${ctx.service.line} ${e.length ? `You can see it in ${e.map((x) => x.title).join(' and ')}.` : 'There is no example of it on this site yet.'}`, actions: [{ label: 'I want this', service: ctx.service.id }, ...e.slice(0, 1).map(open)], chips: ['How much does it cost?'] };
+      return { id: 'service-more', pose: ctx.service.pose, text: `${ctx.service.line} ${e.length ? `You can see it in ${e.map((x) => x.title).join(' and ')}.` : 'There is no example of it on this site yet.'}`,
+        say: `${SERVICE_SAY[ctx.service.id]?.line ?? ctx.service.line} ${e.length ? exampleSay(null, e.map((x) => x.title)).replace('शुरुआत', 'इसके example') : 'इस site पर अभी इसका example नहीं है।'}`, actions: [{ label: 'I want this', service: ctx.service.id }, ...e.slice(0, 1).map(open)], chips: ['How much does it cost?'] };
     }
 
     // Several terms to explain in one question: explain each.
     const defined = m.scored.filter((x) => x.e.define && x.score > 0.36 && x.e.name.some((w) => all.includes(w)));
-    if (defined.length > 1 && m.best.e.define) return { ...answer(defined[0].e, ctx), text: defined.slice(0, 3).map((x) => x.e.text).join(' ') };
+    if (defined.length > 1 && m.best.e.define) return { ...answer(defined[0].e, ctx), text: defined.slice(0, 3).map((x) => x.e.text).join(' '), say: defined.slice(0, 3).map((x) => spoken(x.e.id)).join(' ') };
     let e = m.best.e;
     // A named project beats a general question, unless it is about hiring or price.
     if (m.named && !['person', 'price', 'time', 'hire', 'offtopic'].includes(e.kind || e.id)) e = m.named;
@@ -182,7 +189,7 @@ export function createBrain(random = Math.random) {
   const remember = (a) => { state.said = a; return a; };
   return {
     state,
-    hello: () => ({ id: 'hello', ...HELLO }),
+    hello: () => ({ id: 'hello', ...HELLO, say: HELLO_SAY }),
     reply: (text) => remember(respond(text)),
   };
 
@@ -193,9 +200,9 @@ export function createBrain(random = Math.random) {
       // A greeting in front of a question does not need its own answer.
       const real = got.length > 1 ? got.filter((a) => !['greet', 'yes', 'thanks'].includes(a.id)) : got;
       const use = real.length ? real : got;
-      if (!use.length) { state.topic = 'lost'; return { id: 'lost', pose: LOST.pose, text: LOST.text, actions: [askNakul(text.trim())], chips: LOST.chips }; }
+      if (!use.length) { state.topic = 'lost'; return { id: 'lost', pose: LOST.pose, text: LOST.text, say: LOST_SAY, actions: [askNakul(text.trim())], chips: LOST.chips }; }
       if (use.length === 1) return use[0];
       const label = new Set();
-      return { ...use.at(-1), id: use.map((a) => a.id).join('+'), text: use.map((a) => a.text).join(' '), actions: use.flatMap((a) => a.actions).filter((x) => !label.has(x.label) && label.add(x.label)).slice(0, 3) };
+      return { ...use.at(-1), id: use.map((a) => a.id).join('+'), text: use.map((a) => a.text).join(' '), say: use.map((a) => a.say ?? a.text).join(' '), actions: use.flatMap((a) => a.actions).filter((x) => !label.has(x.label) && label.add(x.label)).slice(0, 3) };
   }
 }
