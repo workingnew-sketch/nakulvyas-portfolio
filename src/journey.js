@@ -4,7 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { buildCastle, textTexture, COLORS, ROOMS, THEMES } from './castle.js';
+import { buildCastle, repaintTexts, textTexture, COLORS, ROOMS, THEMES } from './castle.js';
 import { PROJECTS, TOOLS } from './content.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -266,6 +266,7 @@ export function createJourney(canvas, { lite, theme }) {
 
   resize();
   return {
+    repaintTexts,
     setTheme(name) { glow = THEMES[name].bloom; world.setTheme(name); },
     draw, resize, fly, pick, pointer,
     get flying() { return !!flight; },

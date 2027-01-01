@@ -70,15 +70,20 @@ const plankTexture = () => canvasTexture(128, 128, (g) => {
   g.fillStyle = '#e7dfd8'; g.fillRect(5, 60, 59, 4); g.fillRect(69, 18, 59, 4);
 }, true);
 
-export function textTexture(text, { w = 512, h = 192, bg = COLORS.ink, fg = COLORS.lantern, size = 110, font = '"Dela Gothic One"' } = {}) {
-  return canvasTexture(w, h, (g) => {
+export function textTexture(text, { w = 512, h = 192, bg = COLORS.ink, fg = COLORS.lantern, size = 110, font = '"Dela Gothic One", "Arial Black", sans-serif' } = {}) {
+  const draw = (g) => {
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
     g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
     let s = size;
     do { g.font = `${s}px ${font}`; s -= 4; } while (g.measureText(text).width > w * 0.86 && s > 20);
     g.fillText(text, w / 2, h / 2 + 4);
-  });
+  };
+  const t = canvasTexture(w, h, draw);
+  texts.push(() => { draw(t.image.getContext('2d')); t.needsUpdate = true; });
+  return t;
 }
+const texts = [];
+export const repaintTexts = () => texts.forEach((paint) => paint());
 
 const box = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 

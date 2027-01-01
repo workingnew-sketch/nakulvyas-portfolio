@@ -5,7 +5,7 @@ const browser = await puppeteer.launch({ executablePath: process.env.CHROME || '
 let failed = 0;
 const ok = (name, pass, info = '') => { if (!pass) failed++; console.log(pass ? 'PASS' : 'FAIL', name, info); };
 
-async function run(label, viewport, { theme = 'dark', block = false } = {}) {
+async function run(label, viewport, { theme = 'dark', block = false, noFonts = false } = {}) {
   const context = await browser.createBrowserContext(), page = await context.newPage(); // empty cache, like a first visit
   await page.setViewport(viewport);
   const cdp = await page.createCDPSession(), sizes = {}, urls = {};
@@ -13,6 +13,7 @@ async function run(label, viewport, { theme = 'dark', block = false } = {}) {
   await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 80, downloadThroughput: 70_000, uploadThroughput: 50_000 });
   cdp.on('Network.requestWillBeSent', (e) => { urls[e.requestId] = e.request.url; });
   cdp.on('Network.loadingFinished', (e) => { if (/assets\/index.*\.js/.test(urls[e.requestId])) (sizes.js ??= []).push(e.encodedDataLength); });
+  if (noFonts) await cdp.send('Network.setBlockedURLs', { urls: ['*.woff2'] });
   if (block) await cdp.send('Network.setBlockedURLs', { urls: ['*assets/index*.js'] });
   await page.evaluateOnNewDocument((t) => {
     try { localStorage.setItem('theme', t); } catch { /* about:blank */ }
@@ -39,6 +40,7 @@ async function run(label, viewport, { theme = 'dark', block = false } = {}) {
     ok(`${label}: ring only moves forward`, back < 0, back < 0 ? '' : JSON.stringify(seen.slice(Math.max(0, back - 2), back + 3)));
     ok(`${label}: ring moves in many small steps`, new Set(values).size > 15, `${new Set(values).size} steps`);
     ok(`${label}: ring is full before the doors open`, opened?.[1] > 0.98, `${opened?.[1]} at ${opened?.[0]} ms`);
+    ok(`${label}: the 3D castle is there`, await page.evaluate(() => document.documentElement.matches('.js.journey.ready')));
     ok(`${label}: no loading text`, seen.every((s) => !s[3]));
     ok(`${label}: site code downloaded once`, sizes.js?.filter((n) => n > 5000).length === 1, JSON.stringify(sizes.js));
   }
@@ -47,6 +49,7 @@ async function run(label, viewport, { theme = 'dark', block = false } = {}) {
 await Promise.all([
   run('desktop', { width: 1440, height: 900 }),
   run('phone_light', { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, { theme: 'light' }),
+  run('no_fonts', { width: 390, height: 844, isMobile: true, hasTouch: true }, { noFonts: true }),
   run('blocked', { width: 1280, height: 720 }, { block: true }),
 ]);
 await browser.close();

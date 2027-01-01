@@ -14,7 +14,9 @@ const loaded = (part) => root.style.setProperty('--load', part); // the ring; vi
 
 loaded(0.8);
 
-await Promise.race([Promise.all([document.fonts.load('80px "Dela Gothic One"', 'Nakul'), document.fonts.load('18px "Anek Latin Variable"')]), wait(2500)]);
+// A font that does not arrive must not stop the site. One that arrives late is painted on the castle's signs then.
+const signFont = document.fonts.load('80px "Dela Gothic One"', 'Nakul').catch(() => {});
+await Promise.race([Promise.all([signFont, document.fonts.load('18px "Anek Latin Variable"').catch(() => {})]), wait(2500)]);
 loaded(0.92);
 await wait(50); // let the ring paint before building the castle blocks the page
 
@@ -24,6 +26,7 @@ try { journey = createJourney($('#stage'), { lite, theme: root.dataset.theme || 
 const flat = still || !journey;
 root.classList.add(flat ? 'flat' : 'journey');
 journey?.resize();
+signFont.then(() => journey?.repaintTexts());
 
 const sections = ORDER.map((id) => document.getElementById(id));
 let tops = [];
