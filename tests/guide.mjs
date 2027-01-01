@@ -75,6 +75,10 @@ const talks = [
   [['tell me about orbit audit', '587'], ["what was nakul's role?", 'product design'], ['open it', 'Here is Orbit Audit'], ['next project', 'CaptionLelo']],
   [['startup lessons', 'Five short stories'], ['who is in it', 'Varun Jha'], ['tell me more', 'Clipping'.toLowerCase()], ['which tools were used', 'does not say']],
   [['i need a website', 'Website design'], ['how much is it', 'For Website design'], ['show me an example', 'Orbit Audit'], ['how long will it take', 'deadline']],
+  // A general question after a project gets its general answer, not the project again.
+  [['startup lessons', 'Five short stories'], ['How much does it cost?', 'price'], ['who made this website', '3D castle']],
+  [['tell me a joke', ''], ['i want more customers', createBrain(() => 0).reply('i want more customers').text.slice(0, 12)]],
+  [['tell me about orbit audit', '587'], ['it is lagging', createBrain().reply('it is lagging').text.slice(0, 12)]],
   [['do you run ads', 'Meta Ads'], ['show me an example', 'no Meta Ads example']],
   [['give me a tour', 'Room one'], ['next', 'Room two'], ['next room', 'Room three'], ['next', 'Room four'], ['next', 'Last room']],
   [['give me a tour', 'Room one'], ['stop', 'Tour over']],

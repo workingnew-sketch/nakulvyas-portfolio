@@ -145,27 +145,29 @@ export function createBrain(random = Math.random) {
 
     // Follow-ups: short sentences that lean on the last answer.
     const again = has(all, 'another', 'next', 'more', 'again', 'other', 'els'), named = m.project || m.service || m.tool;
-    if (state.topic === 'joke' && again && !named && terms.length <= 2) return joke();
-    const p = m.project?.item || (state.topic === 'project' && !m.service && !m.tool ? state.item : null), person = m.best?.e.kind === 'person';
+    // A sentence that is a known question of its own is no follow-up. Only the price of a project that is a product stays with that project.
+    const own = !m.project && m.best?.like > 0.9 && !['project', 'service', 'tool'].includes(m.best.e.kind) && !(m.best.e.id === 'price' && state.topic === 'project' && !state.item?.video);
+    if (state.topic === 'joke' && again && !own && !named && terms.length <= 2) return joke();
+    const p = own ? null : m.project?.item || (state.topic === 'project' && !m.service && !m.tool ? state.item : null), person = m.best?.e.kind === 'person';
     if (p && !person) {
       const next = has(all, 'next', 'another', 'other'), short = m.project || terms.length <= 3;
       if (!m.project && next && short) { const q = PROJECTS[(PROJECTS.indexOf(p) + 1) % PROJECTS.length]; return answer(TOPICS.find((t) => t.item === q), ctx); }
       if (short && has(all, 'role', 'part', 'responsibl') && !has(all, 'time')) return about(p, `On ${p.title}, Nakul did: ${p.role[0].toLowerCase()}${p.role.slice(1)}.`, `${p.title} में Nakul का काम था ${role(p)}।`);
-      if (short && has(all, 'who', 'speaker', 'guest', 'person', 'people') && !has(all, 'nakul', 'you')) return about(p, p.source ? `${p.source}. The footage belongs to the podcast creators.` : `${p.title} is Nakul's own project: ${p.role[0].toLowerCase()}${p.role.slice(1)}.`,
+      if (short && (m.project || terms.length <= 1) && has(all, 'who', 'speaker', 'guest', 'person', 'people') && !has(all, 'nakul', 'you')) return about(p, p.source ? `${p.source}. The footage belongs to the podcast creators.` : `${p.title} is Nakul's own project: ${p.role[0].toLowerCase()}${p.role.slice(1)}.`,
         p.source ? `इस podcast में हैं ${people(p)}। Footage podcast creators की है।` : `${p.title} Nakul का अपना project है। काम था ${role(p)}।`);
       if (short && has(all, 'tool', 'softwar') && !m.tool) return about(p, `The site does not say which tools went into ${p.title}. ${p.video ? 'For reels, Nakul uses Premiere Pro, After Effects and ChatGPT.' : 'For websites, Nakul uses Google Stitch, Figma and Claude.'}`,
         `${p.title} में कौन से tools लगे, ये site पर नहीं लिखा है। ${p.video ? 'Reels के लिए Nakul Premiere Pro, After Effects और ChatGPT use करते हैं।' : 'Websites के लिए Nakul Google Stitch, Figma और Claude use करते हैं।'}`);
-      if (short && /\b(download|buy|purchase|install|free|price|cost|licen[cs]e|sign ?up|try|access)\b/i.test(text) && !p.video) {
+      if (short && (m.project || terms.length <= 1) && /\b(download|buy|purchase|install|free|price|cost|licen[cs]e|sign ?up|try|access)\b/i.test(text) && !p.video) {
         return about(p, p.link ? `${p.title} is online, so you can open it now. This site does not list a price for it.` : `There is no public link or price for ${p.title} on this site. Ask Nakul for access.`,
           p.link ? `${p.title} online है, आप अभी खोल सकते हैं। इसका price इस site पर नहीं लिखा है।` : `${p.title} का public link या price इस site पर नहीं है। Access के लिए Nakul से पूछ लीजिए।`, p.link ? [{ label: 'Visit the website', href: p.link }] : [askNakul(ctx.asked)]);
       }
-      if (!m.project && terms.length <= 2 && has(all, 'link', 'url', 'open', 'play', 'show', 'visit', 'watch')) { const a = about(p, `Here is ${p.title}.`, `ये रहा ${p.title}।`, p.link ? [{ label: 'Visit the website', href: p.link }] : []); a.auto = open(p); return a; }
-      if (!m.project && terms.length <= 1 && has(all, 'more', 'detail', 'this', 'it')) return about(p, `${p.title}. ${p.kind}. Nakul's part: ${p.role[0].toLowerCase()}${p.role.slice(1)}.${p.source ? ` ${p.source}.` : ''}`,
+      if (!m.project && terms.length <= 2 && !['work', 'project'].some((t) => terms.includes(t)) && has(all, 'link', 'url', 'open', 'play', 'show', 'visit', 'watch')) { const a = about(p, `Here is ${p.title}.`, `ये रहा ${p.title}।`, p.link ? [{ label: 'Visit the website', href: p.link }] : []); a.auto = open(p); return a; }
+      if (!m.project && terms.every((t) => t === 'more' || t === 'detail') && has(all, 'more', 'detail', 'this', 'it')) return about(p, `${p.title}. ${p.kind}. Nakul's part: ${p.role[0].toLowerCase()}${p.role.slice(1)}.${p.source ? ` ${p.source}.` : ''}`,
         `${p.title} में Nakul का काम था ${role(p)}।${p.source ? ` Podcast में हैं ${people(p)}।` : ''}`, p.link ? [{ label: 'Visit the website', href: p.link }] : []);
     }
     // "How much is it?" after talking about a service means that service.
     if (!ctx.service && state.service && terms.length <= 2) ctx.service = state.service;
-    if (!m.service && state.topic === 'service' && has(all, 'more', 'detail') && terms.length <= 1 && ctx.service) {
+    if (!m.service && state.topic === 'service' && has(all, 'more', 'detail') && terms.length <= 1 && !own && ctx.service) {
       const e = examples(ctx.service);
       return { id: 'service-more', pose: ctx.service.pose, text: `${ctx.service.line} ${e.length ? `You can see it in ${e.map((x) => x.title).join(' and ')}.` : 'There is no example of it on this site yet.'}`,
         say: `${SERVICE_SAY[ctx.service.id]?.line ?? ctx.service.line} ${e.length ? exampleSay(null, e.map((x) => x.title)).replace('शुरुआत', 'इसके example') : 'इस site पर अभी इसका example नहीं है।'}`, actions: [{ label: 'I want this', service: ctx.service.id }, ...e.slice(0, 1).map(open)], chips: ['How much does it cost?'] };

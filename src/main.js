@@ -66,18 +66,21 @@ menuBtn.addEventListener('click', () => setMenu(!menu.classList.contains('open')
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#bar')) setMenu(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); menuBtn.focus(); } });
 
+let queued = null; // a room chosen during a flight comes right after it
 function go(id) {
   setMenu(false);
+  if (journey?.flying) { queued = id; return; }
   const target = document.getElementById(id), y = target.offsetTop + (id === 'top' ? 0 : 2);
   history.replaceState(null, '', id === 'top' ? location.pathname + location.search : `#${id}`);
   if (flat) { target.scrollIntoView(); return; }
-  if (journey.flying) return;
   if (Math.abs(scrollY - y) < 20) return;
   const from = progress();
   root.classList.add('flying');
   journey.fly(id, from, () => {
     root.classList.remove('flying');
     lenis.start();
+    const then = queued; queued = null;
+    if (then && then !== id) return go(then);
     const h = target.querySelector('h1, h2');
     if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   });
@@ -151,6 +154,7 @@ function openWork(i) {
   const el = p.video
     ? Object.assign(document.createElement('video'), { src: `./work/${p.id}.mp4`, poster: `./work/${p.id}.webp`, controls: true, autoplay: !still, playsInline: true })
     : Object.assign(document.createElement('img'), { src: `./work/${p.id}.webp`, alt: `Screenshot of ${p.title}` });
+  el.addEventListener('play', () => guide.hush()); // one voice at a time
   media.replaceChildren(el);
   $('#wd-title').textContent = p.title;
   $('.kind', wd).textContent = p.kind;
@@ -169,7 +173,8 @@ $$('dialog').forEach((d) => {
 // ---- Contact form: checks the fields, then opens WhatsApp with everything filled in ----
 const form = $('#form'), pose = $('.talk-pose'), when = $('.when');
 const setPose = (p) => { pose.src = `./poses/${p}.webp`; if (!still) pose.animate([{ transform: 'translateY(4%) scale(.97)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.23,1,.32,1)' }); };
-const setKind = (kind) => { when.hidden = !['Call', 'Meeting', 'Booking'].includes(kind); };
+const local = (d) => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); // the way a date field writes it
+const setKind = (kind) => { when.hidden = !['Call', 'Meeting', 'Booking'].includes(kind); form.elements.when.min = local(new Date()); if (when.hidden) check('when'); };
 form.addEventListener('change', (e) => { if (e.target.name === 'kind') setKind(e.target.value); });
 // The guide opens the form with the right choices already made.
 function startForm({ service: s, kind }) {
@@ -179,8 +184,10 @@ function startForm({ service: s, kind }) {
 }
 const rules = {
   name: (v) => (v ? '' : 'Enter your name.'),
-  phone: (v) => (v.replace(/\D/g, '').length >= 10 && v.replace(/\D/g, '').length <= 15 && /^[+\d\s()-]+$/.test(v) ? '' : 'Enter the full number, at least 10 digits.'),
+  phone: (v) => { const n = v.replace(/\D/g, '').length; return n > 15 ? 'This number is too long. Check the digits.' : n >= 10 && /^[+\d\s()-]+$/.test(v) ? '' : 'Enter the full number, at least 10 digits.'; },
   email: (v) => (!v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Use an email like this: name@example.com'),
+  // The time may stay empty, but half a time would be lost without a word, and a past one helps nobody.
+  when: (v) => (when.hidden ? '' : form.elements.when.validity.badInput ? 'Choose both the day and the time.' : v && v < local(new Date()) ? 'Choose a time in the future.' : ''),
   message: (v) => (v ? '' : 'Say in one line what you need.'),
 };
 function check(name) {
@@ -281,12 +288,18 @@ addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout
   if (innerWidth !== width) { width = innerWidth; if (!flat) { lenis.resize(); lenis.scrollTo(scrollOf(spot), { immediate: true, force: true }); } } // a turned phone stays in the same room
   if (flat) journey?.draw(0.3, 1, 0.016, true); }, 120); });
 
+const hash = location.hash.slice(1), start = ORDER.includes(hash) && !hash.startsWith('hub') ? hash : null;
 if (flat) {
   setWork(-2); works.forEach((w) => { w.inert = false; });
   sections.forEach((s) => s.classList.add('in'));
+  if (start) { // the browser went there before the page got its final height, so the room is held until that is done
+    const hold = new ResizeObserver(() => document.getElementById(start).scrollIntoView()), free = () => hold.disconnect();
+    hold.observe(document.body);
+    for (const e of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(e, free, { once: true, passive: true });
+    setTimeout(free, 4000);
+  }
   journey?.draw(0.3, 1, 0.016, true);
 } else {
-  const hash = location.hash.slice(1), start = ORDER.includes(hash) && !hash.startsWith('hub') ? hash : null;
   if (start) { history.scrollRestoration = 'manual'; measure(); lenis.scrollTo(document.getElementById(start).offsetTop + 2, { immediate: true, force: true }); }
   journey.draw(progress(), 0, 0.016, false);
   requestAnimationFrame(frame);

@@ -94,7 +94,7 @@ export function createGuide({ go, openWork, startForm, setTheme, figure, still }
     if (a.ask) return ask(a.ask);
     if (a.theme) return setTheme(a.theme === 'other' ? (root.dataset.theme === 'light' ? 'dark' : 'light') : a.theme, true);
     whenLanded(() => {
-      if (small() && !keepOpen) toggle(false, false);
+      if (small() && !keepOpen) toggle(false, false, true); // he finishes his sentence on the way
       if (a.work !== undefined) openWork(a.work);
       else if (a.service || a.kind) startForm(a);
       else if (a.go) go(a.go);
@@ -135,14 +135,14 @@ export function createGuide({ go, openWork, startForm, setTheme, figure, still }
     say('me', q.trim());
     show(brain.reply(q));
   }
-  function toggle(open, focus = true) {
+  function toggle(open, focus = true, talking = false) {
     box.hidden = !open;
     btn.setAttribute('aria-expanded', open);
     place();
     if (open) {
       if (!log.children.length) show(brain.hello()); else log.scrollTop = log.scrollHeight;
       if (focus && matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
-    } else { hush(); rec?.abort(); figure.pose('stand'); clearTimeout(idle); if (focus) btn.focus({ preventScroll: true }); }
+    } else { if (!talking) hush(); rec?.abort(); figure.pose('stand'); clearTimeout(idle); if (focus) btn.focus({ preventScroll: true }); }
   }
 
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -179,5 +179,5 @@ export function createGuide({ go, openWork, startForm, setTheme, figure, still }
   window.speechSynthesis?.getVoices();
   // The list and the first hello are small, and are fetched before anyone asks, so that the guide answers the tap at once.
   if (voice.checked) loadClips().then((c) => (clipsFor(HELLO_SAY, c) || []).slice(0, 1).forEach(({ id }) => fetch(`./voice/${id}.mp3`).catch(() => {})));
-  return { arrived() { root.classList.add('has-figure'); place(); figure.pose(box.hidden ? 'welcome' : 'wave', 4); } };
+  return { hush, arrived() { root.classList.add('has-figure'); place(); figure.pose(box.hidden ? 'welcome' : 'wave', 4); } };
 }

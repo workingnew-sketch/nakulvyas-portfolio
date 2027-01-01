@@ -134,12 +134,12 @@
               <label><input type="radio" name="kind" value="Hire"><span>Hire</span></label>
             </div>
           </fieldset>
-          <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required aria-describedby="e-name"><p class="err" id="e-name"></p></div>
+          <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" maxlength="80" required aria-describedby="e-name"><p class="err" id="e-name"></p></div>
           <div class="field"><label for="f-phone">Phone or WhatsApp number</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="e-phone"><p class="err" id="e-phone"></p></div>
-          <div class="field"><label for="f-email">Email (optional)</label><input id="f-email" name="email" type="email" autocomplete="email" aria-describedby="e-email"><p class="err" id="e-email"></p></div>
+          <div class="field"><label for="f-email">Email (optional)</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="120" aria-describedby="e-email"><p class="err" id="e-email"></p></div>
           <div class="field"><label for="f-service">Which service?</label><select id="f-service" name="service"><!--options--></select></div>
-          <div class="field when" hidden><label for="f-when">Which day and time suit you?</label><input id="f-when" name="when" type="datetime-local"></div>
-          <div class="field wide"><label for="f-msg">Tell me a little about it</label><textarea id="f-msg" name="message" rows="4" required aria-describedby="e-message"></textarea><p class="err" id="e-message"></p></div>
+          <div class="field when" hidden><label for="f-when">Which day and time suit you?</label><input id="f-when" name="when" type="datetime-local" aria-describedby="e-when"><p class="err" id="e-when"></p></div>
+          <div class="field wide"><label for="f-msg">Tell me a little about it</label><textarea id="f-msg" name="message" rows="4" maxlength="1500" required aria-describedby="e-message"></textarea><p class="err" id="e-message"></p></div>
           <button class="btn" type="submit">Send on WhatsApp</button>
           <p class="note">Your details fill in a WhatsApp message. This site saves nothing.</p>
         </form>
