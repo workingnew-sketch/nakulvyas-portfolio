@@ -19,7 +19,7 @@ def skeleton(text):  # consonants only, so "website" and "वेबसाइट"
     return re.sub(r'(.)\1+', r'\1', out)
 
 model, done = None, set()
-if log.exists(): done = {(r['name'], r['size']) for r in map(json.loads, log.read_text('utf-8').splitlines())}
+if log.exists(): done = {(r['name'], r['size']) for r in map(json.loads, log.read_text('utf-8').splitlines()) if 'end' in r}
 while True:
     left = 0
     for l in lines:
@@ -29,9 +29,10 @@ while True:
         if (l['name'], size) in done: continue
         model = model or WhisperModel('mobiuslabsgmbh/faster-whisper-large-v3-turbo', device='cuda' if '--card' in sys.argv else 'cpu', compute_type='int8_float16' if '--card' in sys.argv else 'int8', cpu_threads=4, local_files_only=True)
         with wave.open(str(f)) as w: length = w.getnframes() / w.getframerate()
-        said = ' '.join(s.text.strip() for s in model.transcribe(str(f), language='hi', beam_size=3, condition_on_previous_text=False)[0])
+        parts = list(model.transcribe(str(f), language='hi', beam_size=3, condition_on_previous_text=False, word_timestamps=True)[0]); said = ' '.join(s.text.strip() for s in parts)
+        words = [w for s in parts for w in s.words]; end = round(float(words[-1].end), 2) if words else None # the voice sometimes adds a hiss after the last word: pack.mjs cuts it
         a, b = skeleton(l['text']), skeleton(said); score = difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
-        r = dict(name=l['name'], size=size, score=round(score, 3), seconds=round(length, 2), rate=round(len(l['text']) / (length), 1), text=l['text'], heard=said)
+        r = dict(name=l['name'], size=size, score=round(score, 3), seconds=round(length, 2), end=end, rate=round(len(l['text']) / (length), 1), text=l['text'], heard=said)
         with open(log, 'a', encoding='utf-8') as out: out.write(json.dumps(r, ensure_ascii=False) + '\n')
         done.add((l['name'], size))
     if not left or '--wait' not in sys.argv: break

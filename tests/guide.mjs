@@ -87,6 +87,7 @@ hinglish('hello', createBrain().hello());
 check('Hindi in Latin letters', latin('नमस्ते! मैं आपको घुमा देता हूँ। समझ, सड़क, ज़रूर।') === 'namaste! main aapko ghuma deta hoon. samajh, sarak, zaroor.', latin('नमस्ते! मैं आपको घुमा देता हूँ। समझ, सड़क, ज़रूर।'));
 check('lips close for Hindi p, b and m', ['काम', 'आप', 'सब'].every((w) => sounds(w).endsWith('M')) && sounds('भी') === 'MY', ['काम', 'आप', 'सब', 'भी'].map(sounds).join());
 
+for (const x of createBrain().reply('which one do i need').actions) check(`the ${x.label} button explains the service`, createBrain().reply(x.ask).id.startsWith('service:'), createBrain().reply(x.ask).id);
 const b = createBrain(), seen = new Set([b.reply('tell me a joke').text]);
 for (let i = 1; i < JOKES.length; i++) seen.add(b.reply('another one').text);
 check('no joke repeats until all are told', seen.size === JOKES.length, seen.size);

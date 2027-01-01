@@ -9,6 +9,7 @@ const [file, takes] = process.argv.slice(2), lines = JSON.parse(readFileSync(fil
 mkdirSync(path('.'), { recursive: true });
 const ffmpeg = async (args) => (await promisify(execFile)('ffmpeg', ['-v', 'error', ...args], { maxBuffer: 1e8, encoding: 'buffer' })).stdout;
 const picks = existsSync(`${takes}/picks.json`) ? JSON.parse(readFileSync(`${takes}/picks.json`, 'utf8')) : {}; // the best take of each line, from pick.py
+const heard = Object.fromEntries(readFileSync(`${takes}/heard.jsonl`, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).map((r) => [r.name, r])); // from check.py
 const WORD = /[\p{L}\p{M}\p{N}]+(?:['’][\p{L}]+)*/gu;
 const clips = {}; let bytes = 0, missing = 0, clicks = 0;
 // Which hundredths of a second have a voice in them, and the pauses of 0.12 s or longer between them.
@@ -45,7 +46,9 @@ async function pack({ name, written, words }) {
   const wav = `${takes}/${picks[name] || name}.wav`, mp3 = path(`${name}.mp3`);
   if (!existsSync(wav)) { missing++; return; }
   // A recording can begin or end with a click or a breath after a silence: leave those out.
-  const { runs } = await listen(wav); const small = (r) => r[1] - r[0] < 14;
+  const { runs } = await listen(wav), { end } = heard[picks[name] || name] || {};
+  while (end && runs.length > 1 && runs.at(-1)[0] > end * 100 + 8) { runs.pop(); clicks++; } // sound after the last word
+  const small = (r) => r[1] - r[0] < 14;
   while (runs.length > 1 && small(runs.at(-1)) && runs.at(-1)[0] - runs.at(-2)[1] > 15) { runs.pop(); clicks++; }
   while (runs.length > 1 && small(runs[0]) && runs[1][0] - runs[0][1] > 15) { runs.shift(); clicks++; }
   const from = Math.max(0, runs[0][0] / 100 - 0.05), to = runs.at(-1)[1] / 100 + 0.14;
@@ -57,4 +60,4 @@ async function pack({ name, written, words }) {
 const left = [...lines]; await Promise.all([1, 2, 3, 4].map(async () => { while (left.length) await pack(left.shift()); }));
 for (const f of readdirSync(path('.'))) if (f.endsWith('.mp3') && !clips[f.slice(0, -4)]) rmSync(path(f)); // lines that are no longer said
 writeFileSync(path('clips.json'), JSON.stringify(Object.fromEntries(Object.entries(clips).sort())));
-console.log(Object.keys(clips).length, 'clips,', (bytes / 1e6).toFixed(1), 'MB,', missing, 'missing,', clicks, 'clicks cut, clips.json', Math.round(JSON.stringify(clips).length / 1024), 'KB');
+console.log(Object.keys(clips).length, 'clips,', (bytes / 1e6).toFixed(1), 'MB,', missing, 'missing,', clicks, 'leftover sounds cut, clips.json', Math.round(JSON.stringify(clips).length / 1024), 'KB');
