@@ -68,7 +68,7 @@ export function createJourney(canvas, { lite, theme }) {
     g.position.set(s * 4.5, 2.95, -4 - i * 3.25);
     g.rotation.y = Math.atan2(normal.x, normal.z);
     world.interiors.work.add(g);
-    return { p, g, screen, normal, poster, video: null };
+    return { p, g, h, base, screen, normal, poster, video: null };
   });
 
   // Tools: hanging name boards that light up with the picked goal.
@@ -106,9 +106,11 @@ export function createJourney(canvas, { lite, theme }) {
     works.forEach((f, i) => {
       const small = portraitView && f.p.wide;
       f.g.scale.setScalar(small ? 0.62 : 1);
+      f.base.scale.y = small ? 0.35 : 1; f.base.position.y = -f.h / 2 + 0.3 - 1.5 * f.base.scale.y; // a long post would stand behind the title
       f.g.position.x = Math.sign(f.g.position.x) * (portraitView ? 3.4 : 4.5);
       const c = f.g.position.clone().add(V(w.x, w.y + 0.05, w.z - 0.45));
-      const dist = portraitView ? (small ? 5 : 8.1) : f.p.wide ? 5.8 : 6.4;
+      // On a phone the whole frame must fit the width, and on a short phone the picture makes room for the text.
+      const dist = portraitView ? (small ? Math.max(5, 2.7 / camera.aspect) : 8.1 * THREE.MathUtils.clamp(860 / H, 1, 1.25)) : f.p.wide ? 5.8 : 6.4;
       const eye = c.clone().addScaledVector(f.normal, dist);
       const sh = portraitView ? { sy: 0.15 } : { sx: i % 2 ? -0.17 : 0.17 };
       add('work', Math.max(0, i - 0.2) / len, eye.toArray(), c.toArray(), sh);
@@ -119,7 +121,7 @@ export function createJourney(canvas, { lite, theme }) {
     add('skills', 0, [u.x, u.y + 2.7, u.z - 1.6], [u.x, u.y + 2.6, u.z - 15]);
     add('skills', 0.84, [u.x, u.y + 2.7, u.z - 4], [u.x, u.y + 2.6, u.z - 15]);
     door('hub-3', 0.2, 'skills'); wide('hub-3', 0.45, 36, 32, 60); wide('hub-3', 0.6, 22, 28, 62); door('hub-3', 0.82, 'tools');
-    const aS = portraitView ? { sy: 0.24 } : { sx: 0.22 };
+    const short = !portraitView && H < 521, aS = portraitView ? { sy: 0.24 } : { sx: short ? 0.27 : 0.22 }; // short: a phone held sideways
     add('tools', 0, [a.x, a.y + 2.6, a.z - (portraitView ? -1.4 : 1.6)], [a.x, a.y + 2.6, a.z - 10], aS);
     add('tools', 0.6, [a.x, a.y + 2.6, a.z - (portraitView ? -1 : 2.2)], [a.x, a.y + 2.6, a.z - 10], aS);
     door('hub-4', 0.2, 'tools'); wide('hub-4', 0.45, -36, 8, 62); wide('hub-4', 0.6, -20, 26, 60); door('hub-4', 0.82, 'contact');
@@ -128,7 +130,7 @@ export function createJourney(canvas, { lite, theme }) {
     add('contact', 0.8, [b.x, b.y + 2.6, b.z - 2], [b.x, b.y + 2.7, b.z - 9], bS);
     door('end', 0.25, 'contact'); wide('end', 1, 0, 12, 84);
 
-    boards.forEach((q, i) => { const f = portraitView ? 0.66 : 0.74; q.size = f; q.g.position.x = (i % 3 - 1) * 2.75 * f; q.g.position.y = 4.35 - Math.floor(i / 3) * 1.38 * f - (portraitView ? 0.6 : 0); });
+    boards.forEach((q, i) => { const f = portraitView ? 0.66 : short ? 0.62 : 0.74; q.size = f; q.g.position.x = (i % 3 - 1) * 2.75 * f; q.g.position.y = 4.35 - Math.floor(i / 3) * 1.38 * f - (portraitView ? 0.6 : 0); });
 
     keys.sort((p, q) => p.t - q.t);
     keys.forEach((q, i) => {
@@ -179,7 +181,9 @@ export function createJourney(canvas, { lite, theme }) {
 
   let W = 1, H = 1, slow = 0, frames = 0;
   function resize() {
-    W = innerWidth; H = canvas.clientHeight || innerHeight;
+    const w = innerWidth, h = canvas.clientHeight || innerHeight;
+    if (w === W && h === H) return; // a phone's address bar hides and shows: nothing changed here, and a new size would blank the picture
+    W = w; H = h;
     camera.aspect = W / H;
     renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
     composer?.setPixelRatio(dpr); composer?.setSize(W, H);

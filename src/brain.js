@@ -106,7 +106,7 @@ export function createBrain(random = Math.random) {
     state.tour = step; state.topic = 'tour';
     const s = TOUR[step], last = step === TOUR.length - 1;
     if (last) state.tour = -1;
-    return { id: 'tour', touring: !last, pose: s.pose, text: s.text, auto: { go: s.go }, actions: last ? [] : [{ label: 'Next room', ask: 'Next room' }, { label: 'End the tour', ask: 'End the tour' }], chips: [] };
+    return { id: 'tour', touring: true, pose: s.pose, text: s.text, auto: { go: s.go }, actions: last ? [{ label: 'Done', close: true }] : [{ label: 'Next room', ask: 'Next room' }, { label: 'End the tour', ask: 'End the tour' }], chips: [] };
   }
   function answer(e, ctx) {
     const f = (v) => (typeof v === 'function' ? v(ctx) : v);

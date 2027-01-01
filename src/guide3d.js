@@ -92,6 +92,24 @@ function outwardNormals(g, eyes, body) {            // one shared normal per pos
 export const VIEWS = { portrait: { target: [.012, 1.405, .05], height: .80, width: .60 }, face: { target: [.0, 1.62, .06], height: .36, width: .32 } };
 const FOV = 24;
 
+// The model is a big file for a phone on mobile data. When the connection drops, go on from the last byte that arrived.
+async function download(url) {
+  let parts = [], got = 0;
+  for (let tries = 0; ;) {
+    try {
+      const r = await fetch(url, got ? { headers: { Range: `bytes=${got}-` } } : {});
+      if (!r.ok) throw new Error(`${url}: ${r.status}`);
+      if (r.status !== 206) { parts = []; got = 0; } // the server sent the whole file again
+      const reader = r.body.getReader();
+      for (let x; !(x = await reader.read()).done;) { parts.push(x.value); got += x.value.length; tries = 0; }
+      return new Blob(parts).arrayBuffer();
+    } catch (e) {
+      if (++tries > 5) throw e;
+      await new Promise(next => setTimeout(next, tries * 1500));
+    }
+  }
+}
+
 export class GuideCharacter {
   constructor(el, { url = './character.glb', view = 'portrait', controls = true, follow = true, background = null, canvas = null } = {}) {
     this.el = el; this.follow = follow; this.target = {}; this.now = {}; this.pointer = null; this.gaze = { value: new THREE.Vector2() }; this.eye = new THREE.Vector2(); this.head = new THREE.Vector2(); this.glance = new THREE.Vector2(); this.drift = new THREE.Vector2(); this.nextGlance = 4; this.nextDrift = 1;
@@ -106,7 +124,7 @@ export class GuideCharacter {
     this.onMove = e => { this.pointer = { x: e.clientX, y: e.clientY, at: performance.now() }; };
     this.onLeave = () => { this.pointer = null; };
     addEventListener('pointermove', this.onMove, { passive: true }); document.documentElement.addEventListener('pointerleave', this.onLeave);
-    this.ready = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url).then(g => this.init(g));
+    this.ready = download(url).then(file => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(file, '')).then(g => this.init(g));
   }
   init(gltf) {
     this.gltf = gltf; const root = this.root = gltf.scene, list = []; root.traverse(o => o.isSkinnedMesh && list.push(o)); this.faces = [];

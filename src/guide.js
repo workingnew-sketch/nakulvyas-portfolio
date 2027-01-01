@@ -8,7 +8,7 @@ const $ = (s) => document.querySelector(s);
 
 export function createGuide({ go, openWork, startForm, setTheme, figure, still }) {
   const box = $('#guide-box'), btn = $('#guide-btn'), canvas = $('#figure'), stage = $('#guide-stage'), log = $('#guide-log'), next = $('#guide-next'), mic = $('#mic'), input = $('#guide-in'), voice = $('#voice');
-  const brain = createBrain(), small = () => innerWidth < 761, root = document.documentElement;
+  const brain = createBrain(), small = () => innerWidth < 761 || innerHeight < 521, root = document.documentElement;
   const lips = figure.lips = createLips();
   let idle, travel, utter; // the browser can drop a voice line that nothing holds, and then it never says that it ended
 
@@ -42,6 +42,7 @@ export function createGuide({ go, openWork, startForm, setTheme, figure, still }
     travel = setTimeout(() => (root.classList.contains('flying') ? whenLanded(fn, 200) : fn()), delay);
   }
   function run(a, delay = 0, keepOpen = false) {
+    if (a.close) return toggle(false);
     if (a.ask) return ask(a.ask);
     if (a.theme) return setTheme(a.theme === 'other' ? (root.dataset.theme === 'light' ? 'dark' : 'light') : a.theme, true);
     whenLanded(() => {
@@ -57,8 +58,10 @@ export function createGuide({ go, openWork, startForm, setTheme, figure, still }
     p.className = who; p.textContent = text;
     log.append(p);
     while (log.children.length > 60) log.firstChild.remove();
-    log.scrollTop = who === 'me' ? log.scrollHeight : p.offsetTop - log.offsetTop - 60;
+    reveal();
   }
+  // Shows the newest message from its first line.
+  function reveal() { const p = log.lastChild; log.scrollTop = p.className === 'me' ? log.scrollHeight : p.offsetTop - log.offsetTop - 60; }
   function button(a, main) {
     const el = document.createElement(a.href ? 'a' : 'button');
     el.textContent = a.label;
@@ -72,7 +75,7 @@ export function createGuide({ go, openWork, startForm, setTheme, figure, still }
     const asks = (a.chips || []).map((c) => ({ label: c, ask: c }));
     next.replaceChildren(...(a.actions || []).slice(0, 4).map((x) => button(x, true)), ...asks.slice(0, Math.max(2, 4 - (a.actions || []).length)).map((x) => button(x)));
     box.classList.toggle('touring', !!a.touring);
-    figure.pose(a.pose, 12); place();
+    figure.pose(a.pose, 12); place(); reveal(); // the buttons and the tour change the height of the conversation
     if (aloud) speak(a.text);
     if (a.auto) run(a.auto, 700, a.id === 'tour');
     clearTimeout(idle);

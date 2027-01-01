@@ -36,6 +36,8 @@ const progress = () => {
   const h = i === tops.length - 1 ? Math.max(1, tops[i][1] - innerHeight) : tops[i][1];
   return i + clamp((y - tops[i][0]) / h, 0, 0.9999);
 };
+// The scroll position of a point in the journey: the other way round from progress().
+const scrollOf = (t) => { const i = Math.floor(t), last = i === tops.length - 1; return tops[i][0] + (t - i) * (last ? tops[i][1] - innerHeight : tops[i][1]); };
 measure();
 new ResizeObserver(measure).observe(document.body);
 
@@ -58,6 +60,8 @@ themeBtn.addEventListener('click', () => setTheme(root.dataset.theme === 'light'
 const menu = $('#menu'), menuBtn = $('#menu-btn');
 const setMenu = (open) => { menu.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', open); };
 menuBtn.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#bar')) setMenu(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); menuBtn.focus(); } });
 
 function go(id) {
   setMenu(false);
@@ -114,7 +118,7 @@ const scrollToCard = (i) => {
   lenis?.scrollTo(s.offsetTop + s.offsetHeight * 0.78 * (i / (cards.length - 1)) + 2, { duration: 0.7 });
 };
 cards.forEach((c, i) => {
-  $('.front', c).addEventListener('click', () => { if (!flat && !c.classList.contains('near')) scrollToCard(i); flip(c, true); });
+  $('.front', c).addEventListener('click', () => { if (!flat) scrollToCard(i); flip(c, true); });
   $('.front', c).addEventListener('focus', (e) => { if (!flat && e.target.matches(':focus-visible') && !c.classList.contains('near')) scrollToCard(i); });
   $('[data-unflip]', c).addEventListener('click', () => flip(c, false));
 });
@@ -248,11 +252,21 @@ function updatePage(t) {
   $$('#menu a').forEach((a) => (a.dataset.go === room ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
 }
 
-let last = performance.now(), lastT = -1;
+let last = performance.now(), lastT = -1, width = innerWidth, spot = 0, restSince = 0;
+// On a phone there is room for one card, so when the scrolling stops the nearest card moves to the middle.
+function settleCards(t, now) {
+  if (t !== lastT || lenis.isTouching || lenis.isStopped) restSince = now;
+  if (!restSince || now - restSince < 180 || t < 5 || t > 5.78 || innerWidth > innerHeight) return;
+  restSince = 0;
+  scrollToCard(Math.round(((t - 5) / 0.78) * (cards.length - 1)));
+}
+addEventListener('touchstart', () => { if (lenis?.isScrolling === 'smooth') lenis.scrollTo(scrollY, { immediate: true, force: true }); }, { passive: true }); // a finger always wins
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   lenis?.raf(now);
   const t = progress();
+  if (innerWidth === width) spot = t;
+  settleCards(t, now);
   if (t !== lastT) { updatePage(t); lastT = t; }
   journey.draw(t, now / 1000, dt, false);
   figure.draw(now / 1000);
@@ -260,7 +274,9 @@ function frame(now) {
 }
 
 let resizing;
-addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { journey?.resize(); measure(); lastT = -1; if (flat) journey?.draw(0.3, 1, 0.016, true); }, 120); });
+addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { journey?.resize(); measure(); lastT = -1;
+  if (innerWidth !== width) { width = innerWidth; if (!flat) { lenis.resize(); lenis.scrollTo(scrollOf(spot), { immediate: true, force: true }); } } // a turned phone stays in the same room
+  if (flat) journey?.draw(0.3, 1, 0.016, true); }, 120); });
 
 if (flat) {
   setWork(-2); works.forEach((w) => { w.inert = false; });

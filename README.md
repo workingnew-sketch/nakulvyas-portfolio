@@ -14,7 +14,7 @@ A 3D castle with five rooms: About, Work, Skills, Tools and Contact. Built with 
 
 - `src/content.js`: contact details, projects, services and tools.
 - `src/answers.js`: what the guide knows, its jokes and its tour. New projects, services and tools are picked up from `content.js`.
-- `src/brain.js`: how the guide understands a question. Test it with `node tests/guide.mjs`.
+- `src/brain.js`: how the guide understands a question. Test it with `node tests/guide.mjs`. Test the phone layouts, swipes and turning the phone with `node tests/phone.mjs <url>`.
 - `index.html`: headings and the story text.
 - `public/sitemap.xml`: the pages search engines should visit. Add a line for every new page.
 - `src/style.css`: page colours and type (`:root` is the dark theme, `[data-theme=light]` the light one).

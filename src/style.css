@@ -242,7 +242,7 @@ dialog::backdrop { background: rgb(0 0 0 / .8); }
   .talk-pose { order: 1; height: 250px; margin: 0; } .talk .sheet { order: 2; grid-column: 1; grid-row: auto; max-width: 640px; } .directs { order: 3; margin-top: 14px; max-width: 640px; }
 }
 
-@media (max-width: 760px), (max-aspect-ratio: 95/100) {
+@media (max-width: 760px) and (min-height: 521px), (max-aspect-ratio: 95/100) {
   :root { --bar: 58px; }
   body { font-size: 17px; }
   #menu-btn { display: block; order: 4; margin-left: 8px; } .brand img { width: 46px; height: 46px; }
@@ -253,20 +253,50 @@ dialog::backdrop { background: rgb(0 0 0 / .8); }
   #about .pin, #tools .pin { align-items: flex-end; padding-bottom: 14px; }
   .sheet { width: 100%; padding: 22px 20px; } .sheet h2 { font-size: clamp(27px, 7.6vw, 44px); margin-bottom: 14px; }
   .journey #about .sheet { padding-bottom: 78px; } .how { margin: 14px 0; font-size: 18px; } .goal { padding-inline: 12px; }
-  .journey .works { top: auto; bottom: 30px; } .journey .work { width: 100%; bottom: 0; translate: none; padding-right: 84px; } .work .btn { margin-top: 14px; } .kind { margin: 6px 0 8px; }
+  .journey .works { top: auto; bottom: 30px; } .journey .work { width: 100%; bottom: 0; translate: none; padding-right: 84px; } .journey .work h3 { margin-right: -84px; } .work .btn { margin-top: 14px; } .kind { margin: 6px 0 8px; }
   .journey #work.swap .room-title { margin: 0; width: auto; } .journey .count { position: absolute; top: calc(var(--bar) + 20px); right: var(--edge); }
   .card { top: 50%; }
   .talk .sheet { grid-template-columns: 1fr; } .talk .sheet > * { grid-column: 1; }
   #hub { right: var(--edge); bottom: 22px; } #hub-next, #hub-rooms { padding-right: 84px; } #hub button { padding-inline: 15px; }
-  #guide { right: 8px; } #guide-btn { --d: 66px; } [data-at=contact] #guide { visibility: hidden; }
+  #guide { right: 8px; } #guide-btn { --d: 66px; } [data-at=contact] #guide:has(#guide-box[hidden]) { visibility: hidden; }
   #guide-box { width: calc(100vw - 28px); margin: 0 6px 6px 0; } #guide-stage { height: 120px; } .has-figure #guide-stage { height: 168px; margin-bottom: -6px; } #guide-stage canvas { width: 216px; height: 168px; } #guide-log { max-height: 34svh; }
   /* On a tour the window shrinks to one line, so the room stays in view. */
   .touring #guide-stage, .touring #guide-form, .touring #mic-note, .touring .guide-top, .touring #guide-log p:not(:last-child) { display: none; } .touring #guide-log { min-height: 0; } .touring .guide-card { padding-top: 16px; } .touring .chips { margin: 0; }
-  #end .note { max-width: none; padding-right: 90px; }
+  #end .note { max-width: none; padding-right: 90px; } #end .row { padding-right: 84px; }
   #work-dialog:has(.tall) { grid-template-columns: 1fr; } .tall video { height: 56dvh; margin: 0 auto; } .wd-media.tall { background: #000; }
+  /* Close stays in view while the text scrolls. */
+  .wd-text .row { position: sticky; bottom: 0; margin: 8px 0 0; padding: 12px 0; background: var(--panel); } .wd-text { padding-bottom: 10px; }
   #sent .sent-in { grid-template-columns: 1fr; gap: 0; } #sent img { height: 44dvh; justify-self: center; grid-row: 2; } #sent .sent-in > div { font-size: 19px; } #sent .row { margin: 20px 0; }
 }
 @media (max-height: 680px) and (min-width: 761px) { .sheet { padding: 22px 26px; } .sheet h2 { margin-bottom: 12px; } }
+
+/* A phone held sideways: very little height, so everything is smaller and sits side by side. */
+@media (max-height: 520px) and (min-aspect-ratio: 95/100) {
+  :root { --bar: 50px; --edge: max(20px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+  body { font-size: 16px; line-height: 1.4; } .btn { min-height: 44px; padding: 7px 18px 5px; font-size: 16px; }
+  .brand img { width: 40px; height: 40px; } #theme-btn { width: 44px; height: 44px; } #menu a { padding-inline: 11px; }
+  .pin { padding-top: calc(var(--bar) + 12px); padding-bottom: 12px; }
+  .hero-text { bottom: 18px; max-width: none; } h1 { width: auto; font-size: clamp(44px, 17vh, 76px); } .hero-text p { margin: 16px 0 12px; max-width: 26em; font-size: 17px; }
+  .sheet { width: min(540px, 54vw); padding: 16px 20px; } .sheet h2 { font-size: 24px; margin-bottom: 10px; } .journey :is(#about, #tools) .sheet { max-height: 100%; overflow-y: auto; }
+  .journey #about .sheet { font-size: 15.5px; } .sheet p + p { margin-top: 8px; } .goals { gap: 6px; } .goal { min-height: 44px; padding-inline: 11px; } .how { margin: 8px 0; min-height: 0; font-size: 16px; }
+  .journey .room-title, .journey .count { display: none; }
+  .journey .works { top: auto; bottom: 14px; } .journey .work { bottom: 0; width: 37vw; padding: 12px 16px; translate: none; background: var(--panel); color: var(--panel-fg); border-radius: 6px; } .journey .work:nth-child(even) { right: 72px; width: 34vw; }
+  .work h3 { font-size: clamp(22px, 3.4vw, 28px); } .kind { margin: 5px 0; } .work .btn { margin-top: 10px; }
+  .deck-head { display: flex; align-items: baseline; gap: 16px; } .deck-head h2 { font-size: 24px; } .deck-head p { margin: 0; font-size: 16px; }
+  .card { top: 56%; width: min(64svh, 250px); aspect-ratio: 1; margin-left: calc(min(64svh, 250px) / -2); } .near .front img { transform: translateX(-50%) scale(1.06); } .card-name { padding: 9px 14px 7px; font-size: 17px; }
+  .back { padding: 14px 16px 8px; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto; gap: 6px 14px; align-items: center; } .back h3 { font-size: 19px; } .back p { display: none; } .back :is(h3, ul) { grid-column: 1 / -1; } .back ul { align-self: start; font-size: 15px; line-height: 1.25; } .back li + li { margin-top: 4px; } .back .btn { padding-inline: 12px; }
+  #hub { bottom: 16px; } #hub-next { font-size: 26px; margin-bottom: 8px; } #hub-next span { padding: 8px 14px; } #hub button { min-height: 44px; padding-inline: 15px; }
+  #contact { padding-top: calc(var(--bar) + 14px); } .talk-pose { display: none; } .talk h2 { font-size: 26px; }
+  .big { padding: 10px 16px 7px; } #end .note { margin-top: 12px; line-height: 1.6; }
+  /* The window opens beside the button instead of above it. */
+  #guide { right: 8px; flex-direction: row; align-items: flex-end; } #guide-btn { --d: 62px; } #guide-box { width: min(440px, calc(100vw - 110px)); margin: 0 8px 0 0; } [data-at=contact] #guide:has(#guide-box[hidden]) { visibility: hidden; }
+  .guide-card { max-height: calc(100svh - var(--bar) - 20px); padding: 2px 14px 10px; } #guide-log { min-height: 48px; margin-bottom: 8px; font-size: 16px; }
+  .guide-card .chips { flex-wrap: nowrap; flex: none; overflow-x: auto; margin: 0 -14px 8px; padding: 0 14px; scrollbar-width: none; } .chips > * { flex: none; } #mic-note { margin-top: 5px; font-size: 13px; }
+  #work-dialog[open] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: calc(100vw - 2 * var(--edge)); } #work-dialog:has(.tall)[open] { grid-template-columns: auto minmax(0, 1fr); } .wd-media { position: sticky; top: 0; align-self: start; } .tall video { height: calc(100dvh - 32px); } .wd-media.wide { grid-column: 1; } .wd-media.wide img { max-height: none; height: calc(100dvh - 32px); object-position: left top; }
+  .wd-text { padding: 16px 20px; } .wd-text h2 { font-size: 26px; } .wd-text p { margin-bottom: 8px; } .wd-text .row { position: sticky; bottom: 0; margin: 0; padding: 8px 0; background: var(--panel); }
+  #sent .sent-in { padding-top: 12px; } #sent .sent-in > div { font-size: 17px; } #sent h2 { font-size: 40px; margin-bottom: 8px; } #sent .row { margin: 14px 0; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 95/100) and (max-width: 760px) { .brand { font-size: 0; gap: 0; } #menu { gap: 0; } #menu a { padding-inline: 9px; } .deck-head p { display: none; } }
 
 /* Plain page: reduced motion, or no 3D on this device */
 .flat .pin { position: relative; height: auto; min-height: 0; padding-block: 100px; } .flat .hero { height: 100svh; }
